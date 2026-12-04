@@ -1069,6 +1069,7 @@ export default function App() {
         getDisplaySong,
         endHeldTransition,
     });
+
     const handleSearchResultArtistOpen = useCallback(async (
         track: UnifiedSong,
         artistName: string,

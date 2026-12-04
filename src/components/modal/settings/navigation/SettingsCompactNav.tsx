@@ -152,12 +152,25 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
                             aria-label={navLabel}
                             onKeyDown={handleDrawerKeyDown}
                             data-testid="settings-nav-drawer"
-                            initial={{ x: '-100%' }}
-                            animate={{ x: 0 }}
-                            exit={{ x: '-100%' }}
-                            transition={kitTransition('unfold', calm)}
-                            className="absolute inset-y-0 left-0 flex w-[248px] max-w-[82%] flex-col shadow-[0_18px_48px_rgba(0,0,0,0.35)]"
+                            // 只淡入、不横向滑：滑到一半时右侧会露出底下的设置页，看着就像两页叠在一起。
+                            initial={{ opacity: 0, scale: 0.985 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={calm ? { duration: 0.12 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                            className="absolute inset-y-0 left-0 flex w-full flex-col bg-[var(--st-win)] shadow-[0_18px_48px_rgba(0,0,0,0.35)]"
                         >
+                            <div className="flex shrink-0 items-center justify-between border-b border-[var(--st-line)] px-4 py-2.5">
+                                <span className="text-[13px] font-semibold text-[color:var(--st-t1)]">{navLabel}</span>
+                                <button
+                                    type="button"
+                                    onClick={close}
+                                    aria-label={closeLabel}
+                                    title={closeLabel}
+                                    className="st-t-fast grid h-8 w-8 place-items-center rounded-lg text-[color:var(--st-t2)] transition-colors hover:bg-[var(--st-fill)] hover:text-[color:var(--st-t1)]"
+                                >
+                                    <X size={16} />
+                                </button>
+                            </div>
                             <SettingsSideList
                                 groups={groups}
                                 activeId={activeId}

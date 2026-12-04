@@ -206,7 +206,7 @@ export const formatLoginDiagnosticReport = ({
     '```',
 ].join('\n');
 
-const FOLIA_NEW_ISSUE_URL = 'https://github.com/whycfawa/folia-android/issues/new';
+const FOLIA_NEW_ISSUE_URL = '';
 // GitHub 对过长的 new-issue 链接会直接报错；超过这个长度就不把报告塞进链接，改让用户粘贴剪贴板里的内容。
 const MAX_ISSUE_URL_LENGTH = 7000;
 
@@ -221,7 +221,7 @@ export const buildLoginIssueUrl = ({
     pasteHint: string;
 }): string => {
     const title = `[QR login] ${providerId} login failed`;
-    const build = (body: string) => `${FOLIA_NEW_ISSUE_URL}?${new URLSearchParams({ title, body }).toString()}`;
+    const build = (body: string) => (FOLIA_NEW_ISSUE_URL ? `${FOLIA_NEW_ISSUE_URL}?${new URLSearchParams({ title, body }).toString()}` : '');
     // 报告为空说明生成或复制失败了，同样只留粘贴提示。
     const withReport = report ? build(report) : '';
     return withReport && withReport.length <= MAX_ISSUE_URL_LENGTH ? withReport : build(pasteHint);

@@ -9,7 +9,7 @@ export type BuildKind = 'official' | 'self-hosted' | 'unofficial';
  */
 export const BUILD_KIND_TAGS: Readonly<Record<Exclude<BuildKind, 'official'>, string>> = {
     'self-hosted': 'Self-hosted',
-    unofficial: 'Unofficial build',
+    unofficial: 'Joke build',
 };
 
 export const getBuildKind = (): BuildKind => {
@@ -19,8 +19,6 @@ export const getBuildKind = (): BuildKind => {
 
 /** 诊断报告里的 build 行：`official (owner/repo@commit)`、`self-hosted vercel (...)` 或 `unofficial (...)`。 */
 export const formatBuildProvenance = (): string => {
-    const repo = typeof __BUILD_REPO__ === 'undefined' ? 'unknown' : __BUILD_REPO__;
-    const commit = typeof __BUILD_COMMIT__ === 'undefined' ? 'dev' : __BUILD_COMMIT__;
     const host = typeof __BUILD_HOST__ === 'undefined' ? '' : __BUILD_HOST__;
-    return `${getBuildKind()}${host ? ` ${host}` : ''} (${repo}@${commit})`;
+    return `${getBuildKind()}${host ? ` ${host}` : ''} (Joke personal build)`;
 };

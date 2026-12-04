@@ -6,7 +6,6 @@ import { readCrashDiagnostics, readDiagnosticsHeartbeats } from './crashDiagnost
 import { readPlaybackContinuitySnapshot } from './mediaDiagnostics';
 import { readCpuProbeForDiagnostics, readFrameTimingSnapshot, readFpsHistory } from './frameTimingDiagnostics';
 import { getGlobalVisualizerFrameRate } from './frameRateLimiter';
-import { readAppUpdateDiagnostics } from '../services/appUpdate/appUpdateDiagnostics';
 import { modelsPresent } from '../services/analysis/modelAvailability';
 import { canRunBeatThis } from '../services/analysis/beatThis';
 import { probeBeatThisGpu, readBeatThisGpuDiagnostics } from '../services/analysis/beatThisGpu';
@@ -283,37 +282,6 @@ const readSmartBeatLines = async (): Promise<string[]> => {
     ];
 };
 
-/** 应用内更新的现场：包里的地址、Cordova 桥的形态、读到的安装版本、最近一次检查的结果。 */
-const readAppUpdateLines = (): string[] => {
-    const update = readAppUpdateDiagnostics();
-    const installed = update.installed
-        ? update.installed.versionCode + ' (' + update.installed.versionName + ')'
-        : 'n/a';
-    const last = update.lastCheck
-        ? 'at=' + update.lastCheck.at
-            + ' status=' + update.lastCheck.status
-            + ' available=' + (update.lastCheck.availableVersionCode ?? 'n/a')
-            + ' remote=' + (update.lastCheck.remoteVersionName ?? 'n/a')
-            + ' current=' + (update.lastCheck.currentVersionCode ?? 'n/a')
-            + ' (' + (update.lastCheck.currentVersionName ?? 'n/a') + ')'
-            + ' skipped=' + (update.lastCheck.skippedVersionCode ?? 'n/a')
-            + ' manual=' + (update.lastCheck.manual ? 'yes' : 'no')
-            + ' decision=' + update.lastCheck.decision
-            + (update.lastCheck.error ? ' error=' + update.lastCheck.error : '')
-        : '(none)';
-    return [
-        '  endpoint: ' + (update.endpoint || '(none)') + ' configured=' + (update.configured ? 'yes' : 'no'),
-        '  installer: ' + update.installer,
-        '  installed: ' + installed,
-        '  last check: ' + last,
-    ];
-};
-
-/**
- * 「选了 120，不动就掉到 60」这类报告的分流依据：设置里选的档位、限幅器实际生效的档位、
- * 系统此刻的刷新率与屏幕支持的档位、窗口和 View 各申请了多少、以及连续两秒的刷新率采样。
- * 采样存在的意义就是把「触摸时 120、静止后回 60」的回落过程直接记下来，不靠复述。
- */
 /** 把逐秒的刷新率压成「每 10 秒一个 min/max」，再从序列里找回落点，报告才读得下来。 */
 const summarizeDisplayHistory = (journal: Array<{ ageMs: number; hz: number }>): string[] => {
     if (journal.length === 0) return ['  history: (no samples yet)'];
@@ -844,10 +812,6 @@ export const buildDiagnosticReport = async (): Promise<string> => {
         // 智能动感模式：模型在不在、能不能跑、最近一次取拍点用了模型还是回退。
         'smart beat:',
         ...(await readSmartBeatLines()),
-        '',
-        // 应用内更新：地址有没有进包、桥在不在、检查停在哪一步。
-        'app update:',
-        ...readAppUpdateLines(),
         '',
         // 刷新率现场：设置档位、系统当前值、屏幕档位、申请值与两秒采样，先分清是谁把帧降下来的。
         'display frame rate:',

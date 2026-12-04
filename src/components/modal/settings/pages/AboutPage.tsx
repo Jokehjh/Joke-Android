@@ -1,0 +1,55 @@
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { CopyButton, Group, Link, Row, Value, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
+
+// src/components/modal/settings/pages/AboutPage.tsx
+// The 关于 page: what this build is, who made it from what, and the licence it ships under.
+// A personal build of Folia names itself here instead of the repository it came from.
+
+const BASIC: SettingsGroupDef = { id: 'aboutBasic', titleKey: 'about.basic' };
+const LEGAL: SettingsGroupDef = { id: 'aboutLegal', titleKey: 'about.legal' };
+
+const VERSION_TEXT = `${__APP_VERSION_LABEL__} v${__APP_VERSION__}`;
+const PACKAGE_NAME = 'top.izuna.Jokemajor';
+
+export const OPTIONS: SettingsOptionDef[] = [];
+
+const AboutPage: React.FC = () => {
+    const { t } = useTranslation();
+
+    return (
+        <>
+            <Group def={BASIC} bare>
+                <Row label={t('about.appName')}>
+                    <Value>{t('about.appNameValue')}</Value>
+                </Row>
+                <Row label={t('about.version')}>
+                    <span className="flex min-w-0 items-center gap-2">
+                        <span className="min-w-0 select-text text-right font-mono text-xs text-[color:var(--st-t2)] [overflow-wrap:anywhere]">{VERSION_TEXT}</span>
+                        <CopyButton text={VERSION_TEXT} />
+                    </span>
+                </Row>
+                <Row label={t('about.buildType')}>
+                    <Value>{t('about.buildTypeValue')}</Value>
+                </Row>
+                <Row label={t('about.packageName')}>
+                    <Value>{PACKAGE_NAME}</Value>
+                </Row>
+            </Group>
+            <Group def={LEGAL} bare>
+                <Row label={t('about.license')}>
+                    <Value>{t('about.licenseValue')}</Value>
+                </Row>
+                <Row sub notice={t('about.licenseNote')} />
+                <Row sub
+                    note={<>
+                        {t('about.contentCopyrightHint')}
+                        <Link href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</Link>
+                    </>}
+                />
+            </Group>
+        </>
+    );
+};
+
+export default AboutPage;

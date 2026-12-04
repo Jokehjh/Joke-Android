@@ -72,9 +72,7 @@ function getAmllApiUserAgent(): string | null {
     if (typeof __APP_VERSION__ === 'undefined') {
         return null;
     }
-    const commit = typeof __BUILD_COMMIT__ === 'undefined' ? 'dev' : __BUILD_COMMIT__;
-    const repo = typeof __BUILD_REPO__ === 'undefined' ? 'unknown' : __BUILD_REPO__;
-    return `Folia/${__APP_VERSION__}-${commit} (${repo})`;
+    return `Joke/${__APP_VERSION__}`;
 }
 
 async function requestAmllApi(url: string): Promise<{ status: number; bodyText: string }> {

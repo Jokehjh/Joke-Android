@@ -33,6 +33,7 @@ import { useIsHifiRoute } from './hifi/useHifiSignalPath';
 import { selectWallLocate, useBottomDockStore, type DockCapsuleState } from '../stores/useBottomDockStore';
 import { COMPACT_CAPSULE_BASE_BOTTOM_PX } from '../utils/playerBottomBarLayout';
 import { CAPSULE_ISLAND_MAX } from '../types/playerControlSlots';
+import { useJokePlayerBarStore } from '../stores/useJokePlayerBarStore';
 import {
     COMPACT_CAPSULE_RADIUS_PX,
     CompactCapsuleBorder,
@@ -59,8 +60,8 @@ export interface TrackNavigation {
 
 const CONTROL_LAYOUT_SPRING = {
     type: 'spring' as const,
-    stiffness: 280,
-    damping: 24,
+    stiffness: 330,
+    damping: 27,
 };
 /** 紧凑档：布局照常跟踪，但不做补间，换形态的样子交给 bottomDock.css 的 clip-path。 */
 const INSTANT_LAYOUT = { duration: 0 };
@@ -203,6 +204,34 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     const { slotPicker, closeSlotPicker, slotSuggestion } = slotCustomization;
     // 自动隐藏播放页控件只看鼠标移动：盯着更换浮层看选项时不动鼠标，浮层不能跟着整条控制条一起淡出。
     const isHidden = isChromeHidden && slotPicker === null;
+    // 底部播放条自己的尺寸与「空闲收起」：设置 → 播放条。
+    const jokeBarScale = useJokePlayerBarStore(state => state.scale);
+    const jokeBarWidthExtra = useJokePlayerBarStore(state => state.widthExtra);
+    const jokeBarAutoHide = useJokePlayerBarStore(state => state.autoHide);
+    const [barTucked, setBarTucked] = React.useState(false);
+    // 5 秒没有输入就收起，任何一次按下/移动/按键都重新计时并立刻唤回。
+    React.useEffect(() => {
+        if (!jokeBarAutoHide || hideControlBar) {
+            setBarTucked(false);
+            return undefined;
+        }
+        let timer: number | null = window.setTimeout(() => setBarTucked(true), 5000);
+        const wake = () => {
+            setBarTucked(false);
+            if (timer !== null) window.clearTimeout(timer);
+            timer = window.setTimeout(() => setBarTucked(true), 5000);
+        };
+        window.addEventListener('pointerdown', wake, true);
+        window.addEventListener('pointermove', wake, true);
+        window.addEventListener('keydown', wake, true);
+        return () => {
+            if (timer !== null) window.clearTimeout(timer);
+            window.removeEventListener('pointerdown', wake, true);
+            window.removeEventListener('pointermove', wake, true);
+            window.removeEventListener('keydown', wake, true);
+        };
+    }, [jokeBarAutoHide, hideControlBar]);
+    const isBarTucked = barTucked && !isHidden;
     const { ref: layoutRef, invalidate: invalidateLayout } = usePlayerOverlayObstacle('player-controls', 'playback', !isHidden);
     // 命令面板从胶囊原地长出来时要量它，所以胶囊节点除了交给遮挡登记，也留一份自己的。
     const capsuleElementRef = useRef<HTMLDivElement | null>(null);
@@ -337,7 +366,10 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     // 刚换完按钮也再展开一会儿，让人看见换上去的结果。
     // 变成命令面板期间胶囊照常收起或展开，只是看不见：它在面板接手的那一刻就立刻隐去，
     // 收起时透过遮罩看不到它往下缩；面板收回时量的正是它此刻的样子，收回去的宽度就对得上。
-    const showExpanded = isPositioning || hoverExpands || (isTouchRevealed && currentView === 'player') || slotPicker !== null || showSlotSuggestion || slotCustomization.isShowingChange || (canAutoExpand && playerState !== PlayerState.PLAYING && currentView !== 'home' && !isHoverSuppressed);
+    // 首页只留缩小状态：不因为悬停/暂停/回弹把它撑成详情卡片，只有拖位置、选槽位这些设置动作才展开。
+    const showExpanded = currentView === 'home'
+        ? (isPositioning || slotPicker !== null || showSlotSuggestion || slotCustomization.isShowingChange)
+        : (isPositioning || hoverExpands || (isTouchRevealed && currentView === 'player') || slotPicker !== null || showSlotSuggestion || slotCustomization.isShowingChange || (canAutoExpand && playerState !== PlayerState.PLAYING && !isHoverSuppressed));
     showExpandedRef.current = showExpanded;
 
     // 胶囊的离散状态写进 store（再写到 <html data-capsule>）：挂件、卡片让位、字幕按它摆，不量胶囊。
@@ -720,11 +752,16 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                 className={`absolute left-1/2 z-60 w-full flex justify-center pointer-events-none
                     ${isCompactWide
                         // 紧凑档：两侧各留 12，最宽 520（再加模组的加宽量）；bottomDock.css 里挂件的位置按同一组数算。
-                        ? 'max-w-[min(calc(544px_+_var(--folium-player-bar-extra,0px)),100vw)] px-3'
+                        // 横屏再收一档，控制台不许铺满整条边。
+                        ? 'max-w-[min(calc(544px_+_var(--folium-player-bar-extra,0px)),100vw)] px-3 landscape:max-w-[min(calc(420px_+_var(--folium-player-bar-extra,0px)),100vw)]'
                         : currentView === 'home'
-                            ? 'max-w-[calc(100vw-120px)] md:max-w-[min(calc(32rem_+_var(--folium-player-bar-extra,0px)),calc(100vw-120px))]'
-                            : 'max-w-[min(calc(32rem_+_var(--folium-player-bar-extra,0px)),100vw)] px-4'}`}
-                style={{ bottom: bottomBarBottomPx, transform: 'translateX(-50%)' }}
+                            ? 'max-w-[calc(100vw-120px)] md:max-w-[min(calc(32rem_+_var(--folium-player-bar-extra,0px)),calc(100vw-120px))] landscape:max-w-[calc(400px_+_var(--folium-player-bar-extra,0px))]'
+                            : 'max-w-[min(calc(32rem_+_var(--folium-player-bar-extra,0px)),100vw)] px-4 landscape:max-w-[calc(400px_+_var(--folium-player-bar-extra,0px))]'}`}
+                style={{
+                    bottom: bottomBarBottomPx,
+                    transform: 'translateX(-50%)',
+                    '--folium-player-bar-extra': `${jokeBarWidthExtra}px`,
+                } as React.CSSProperties}
                 onUpdate={invalidateLayout}
             >
             {/* 这一层的透明度、位移和缩放全由下面的 animate 驱动，不再叠一层 CSS transition：
@@ -734,13 +771,13 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                 onUpdate={invalidateLayout}
                 initial={false}
                 animate={{
-                    opacity: isHidden || isMorphedIntoPalette ? 0 : 1,
-                    y: isHidden ? 24 : 0,
-                    scale: isHidden ? 0.97 : 1,
+                    opacity: isHidden || isMorphedIntoPalette || isBarTucked ? 0 : 1,
+                    y: isHidden ? 24 : isBarTucked ? 16 : 0,
+                    scale: isHidden ? 0.97 : jokeBarScale,
                 }}
                 // 面板接手的那一刻胶囊立刻让出来；交还时在面板最后的淡出里很快接上，两边只交叉一下。
                 transition={{ duration: isMorphedIntoPalette ? 0 : morphJustEnded ? 0.1 : 0.26, ease: 'easeOut' }}
-                style={{ pointerEvents: isHidden || isMorphedIntoPalette ? 'none' : 'auto' }}
+                style={{ pointerEvents: isHidden || isMorphedIntoPalette || isBarTucked ? 'none' : 'auto' }}
                 onClick={(e) => e.stopPropagation()}
             >
                 <div

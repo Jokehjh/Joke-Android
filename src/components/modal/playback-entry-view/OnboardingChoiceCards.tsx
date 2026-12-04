@@ -50,6 +50,7 @@ export const OnboardingChoiceCards = <Value extends string>({
                     onClick={() => onChange(optionValue)}
                     aria-pressed={isSelected}
                     {...{ [dataAttribute]: optionValue }}
+                    data-jk-press="soft"
                     className={`text-left rounded-2xl border p-3 transition-colors ${frameClass}`}
                     style={{
                         borderColor: isSelected

@@ -16,7 +16,7 @@
     border-radius: 20px;
     background: rgb(0 0 0 / 40%);
     box-shadow: 0 24px 64px rgb(0 0 0 / 42%);
-    backdrop-filter: blur(24px);
+    backdrop-filter: blur(10px);
 }
 
 .lattice-tools.is-daylight .lattice-tools-island {

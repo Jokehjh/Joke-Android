@@ -1,6 +1,8 @@
 import type React from 'react';
 import type { SettingsOptionDef } from '../kit';
 import type { SettingsSectionId } from '../navigation/settingsNavModel';
+import * as about from './AboutPage';
+import * as jokeBar from './JokeBarPage';
 import * as ai from './AiServicePage';
 import * as appearance from './AppearancePage';
 import * as desktop from './DesktopPage';
@@ -42,6 +44,8 @@ const PAGE_MODULES: Record<SettingsSectionId, PageModule> = {
     graphics,
     mods,
     developer,
+    about,
+  jokeBar,
 };
 
 const fromPages = <T>(read: (page: PageModule) => T) => (

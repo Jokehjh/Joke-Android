@@ -1,3 +1,36 @@
+> **这个仓库是 Joke 的源码**
+>
+> Joke 是基于 [Folia for Android](https://github.com/whycfawa/folia-android)（其上游为 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)）的个人二次开发版本，包名 `top.izuna.Jokemajor`，面向 Android 手机使用。仍按上游项目的 **AGPL-3.0** 发布，原始版权与署名见 [LICENSE](LICENSE)、[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) 与下方 Folia 说明。
+>
+> **本仓库与 Folia 上游作者无关，也不代表他们的立场。**
+>
+> 仓库只包含源码，不含签名密钥（`*.jks`、`keystore.properties` 不入库），也不含任何音乐内容或账号凭据；构建出来的安装包需要你自己的签名。
+
+## Joke 相对 Folia for Android 的改动
+
+- 包名改为 `top.izuna.Jokemajor`，启动图标与名称换成 Joke
+- 移除了整个自动更新链路（设置页更新组、更新弹窗、后台检查、更新清单解析），安装包只由本仓库自行构建分发
+- 首页底部播放条进入首页时固定为缩小态，不再自动展开挡住内容
+- 设置页在手机窄屏下改为整页式分类菜单（不再与设置内容并排叠放）
+- 首页「探索」页签可以在「设置 → 主页与歌单」里随时关掉
+- 全应用统一了一套按压反馈与进场曲线（`src/styles/motion.css`），弹层、按钮、页面切换走同一条缓动
+- 歌词样式里不再包含自制的「海报墙」样式；首页的 Bravais 磁贴墙保持 Folia 原版行为
+
+## 自己构建
+
+需要 Node 24、JDK 21、Android SDK（compileSdk 36，minSdk 24，仅 arm64-v8a）：
+
+```bash
+npm ci
+npm run build:capacitor
+npx cap sync android
+cd android && ./gradlew assembleRelease
+```
+
+产物在 `android/app/build/outputs/apk/release/`。签名请自备 keystore，按 `android/keystore.properties.example` 填写，**不要提交进仓库**。
+
+---
+
 <p align="center">
   <img src="https://github.com/user-attachments/assets/b5d0e863-48be-497b-b0e9-4bd8d8ce9bf0" alt="Folia" width="100%" />
 </p>

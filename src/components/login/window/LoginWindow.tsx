@@ -52,7 +52,10 @@ const useMarkArrival = (isOpen: boolean, origin: LoginOrigin | null, providerId:
         const lead = leadRef.current;
         const fly = flyRef.current;
         const panel = lead?.closest<HTMLElement>('[role="dialog"]');
-        if (!onTheWay || !origin || !lead || !fly || !panel) {
+        // 手机上不跑「记号飞进标题」：它要在打开的瞬间量一遍版面、再开一个 portal 层，
+        // 小屏上这点收益不值那一下卡顿，直接让标题里的记号出现。
+        const skipFlight = window.innerWidth < 900;
+        if (!onTheWay || skipFlight || !origin || !lead || !fly || !panel) {
             setOwed(false);
             return undefined;
         }

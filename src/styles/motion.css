@@ -1,0 +1,85 @@
+/* src/styles/motion.css
+ * 全局交互动效层：只碰 transform / opacity / scale，全部跑在合成器上，
+ * 任何滑动、弹层、按钮按压都不触发重排，低端机上也不会掉帧。
+ * 有「减少动效」偏好时整套自动让路。
+ */
+
+:root {
+    --jk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --jk-ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --jk-fast: 140ms;
+    --jk-move: 260ms;
+    --jk-slow: 380ms;
+}
+
+/* 一、按压反馈：全应用的按钮 / 可点区域，一律按下即缩 4%，松开弹回。
+   用独立的 scale 属性，不会和组件自己的 transform 打架。 */
+@media (prefers-reduced-motion: no-preference) {
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    [data-jk-press] {
+        transition: scale var(--jk-fast) var(--jk-ease), filter var(--jk-fast) ease,
+            background-color var(--jk-move) ease, border-color var(--jk-move) ease,
+            color var(--jk-move) ease, box-shadow var(--jk-move) ease;
+    }
+
+    button:not(:disabled):active,
+    [role='button']:not([aria-disabled='true']):active,
+    [data-jk-press]:active {
+        scale: 0.96;
+    }
+
+    /* 列表项、卡片这类大块可点区域，缩得轻一点，不然像在抖。 */
+    [data-jk-press='soft'] {
+        transition: scale var(--jk-fast) var(--jk-ease), background-color var(--jk-move) ease;
+    }
+    [data-jk-press='soft']:active {
+        scale: 0.985;
+    }
+}
+
+/* 二、一镜到底：页面 / 面板进场统一走同一条曲线，从下方 10px 并入，透明度先起。 */
+@keyframes jk-rise-in {
+    from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.996); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes jk-veil-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes jk-pop-in {
+    0% { opacity: 0; transform: scale(0.94); }
+    60% { opacity: 1; transform: scale(1.012); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+.jk-rise-in { animation: jk-rise-in var(--jk-slow) var(--jk-ease) both; }
+.jk-veil-in { animation: jk-veil-in var(--jk-move) ease both; }
+.jk-pop-in { animation: jk-pop-in var(--jk-move) var(--jk-ease) both; }
+
+/* 三、性能护栏：弹层、滚动容器只在自己那一块绘制，不让背景整面重画。 */
+.jk-layer {
+    contain: paint;
+    isolation: isolate;
+}
+
+.jk-scroll {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jk-rise-in,
+    .jk-veil-in,
+    .jk-pop-in {
+        animation: none !important;
+    }
+}
+
+:root[data-reduce-motion~='uiMicroMotion'] .jk-rise-in,
+:root[data-reduce-motion~='uiMicroMotion'] .jk-veil-in,
+:root[data-reduce-motion~='uiMicroMotion'] .jk-pop-in {
+    animation: none !important;
+}

@@ -1,5 +1,6 @@
 import { useVisualizerSettingsStore } from '../../stores/useVisualizerSettingsStore';
 import { VISUALIZER_REGISTRY, getVisualizerRegistryEntry, type VisualizerRegistryEntry } from './registry';
+import { isCapacitorAndroid } from '../../platform/runtime';
 
 // src/components/visualizer/prewarmVisualizers.ts
 // 让启动慢的歌词样式提前准备（entry 的 `prewarm`，definition.ts；比如雾笺在后台先编着色器），分两档：
@@ -35,6 +36,9 @@ let idleScheduled = false;
 export const prewarmVisualizersWhenIdle = (): void => {
     if (idleScheduled) return;
     idleScheduled = true;
+    // 安卓手机上再预热别的样式，等于在首屏刚出来时同步编一遍着色器，手指正好在这时候按下去就会顿；
+    // 只为偶尔切一次样式付这个代价不划算，保存的那个样式启动时已经准备过了。
+    if (isCapacitorAndroid()) return;
     setTimeout(() => {
         const start = () => {
             const saved = useVisualizerSettingsStore.getState().visualizerMode;

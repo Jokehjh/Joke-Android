@@ -114,14 +114,15 @@ const PromptPanel: React.FC<{ theme?: Theme | null; pages: readonly PromptPage[]
             initial={{ scale: 0.95, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 10 }}
-            transition={{ type: 'spring', bounce: 0, duration: 0.5 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
             onClick={(event) => event.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-labelledby="playback-entry-view-prompt-title"
             data-testid="playback-entry-view-prompt"
             data-onboarding-page={page}
-            className={`${bgClass} border rounded-[2rem] max-w-lg w-full max-h-[85vh] p-8 shadow-2xl relative overflow-y-auto overflow-x-hidden hide-scrollbar`}
+            className={`${bgClass} jk-layer jk-scroll border rounded-[2rem] max-w-lg w-full max-h-[85vh] p-8 shadow-xl relative overflow-y-auto overflow-x-hidden hide-scrollbar`}
+            style={{ willChange: 'transform, opacity', contain: 'layout paint' }}
         >
             <AnimatePresence mode="wait" initial={false} custom={motionContext}>
                 <motion.div
@@ -131,7 +132,7 @@ const PromptPanel: React.FC<{ theme?: Theme | null; pages: readonly PromptPage[]
                     initial="enter"
                     animate="center"
                     exit="exit"
-                    transition={calm ? OVERLAY_CALM_TRANSITION : OVERLAY_TRANSITION}
+                    transition={calm ? OVERLAY_CALM_TRANSITION : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 >
                     <div id="playback-entry-view-prompt-title" className={`text-lg font-semibold ${textPrimary}`}>
                         {t(`${namespace}.title`)}

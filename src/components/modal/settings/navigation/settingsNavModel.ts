@@ -1,4 +1,4 @@
-import { Boxes, Cable, Contrast, Database, Gauge, Keyboard, LayoutGrid, Link2, Monitor, MonitorPlay, PictureInPicture2, PlayCircle, SlidersHorizontal, Sparkles, Terminal, TextAlignStart, type LucideIcon } from 'lucide-react';
+import { Boxes, Cable, Contrast, Database, Gauge, Info, Keyboard, LayoutGrid, Link2, Monitor, MonitorPlay, PictureInPicture2, PlayCircle, SlidersHorizontal, Sparkles, Terminal, TextAlignStart, type LucideIcon, PanelBottom } from 'lucide-react';
 // src/components/modal/settings/navigation/settingsNavModel.ts
 // Single source of truth for the settings categories: their order in the side list, their grouping,
 // icons and names. A category is cut by what the listener is looking at or doing, so each page holds
@@ -20,7 +20,9 @@ export type SettingsSectionId =
     | 'desktop'
     | 'remote'
     | 'mods'
-    | 'developer';
+    | 'developer'
+    | 'jokeBar'
+    | 'about';
 
 export interface SettingsNavItem {
     id: SettingsSectionId;
@@ -57,6 +59,7 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
         sections: [
             { id: 'appearance', icon: Contrast, labelKey: 'options.settingsPageAppearance' },
             { id: 'player', icon: MonitorPlay, labelKey: 'options.settingsPagePlayer' },
+            { id: 'jokeBar', icon: PanelBottom, labelKey: 'options.settingsPageJokeBar' },
             { id: 'home', icon: LayoutGrid, labelKey: 'options.settingsPageHome' },
             { id: 'graphics', icon: Gauge, labelKey: 'options.settingsPageGraphics' },
         ],
@@ -94,6 +97,7 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
             // The loader only exists in the desktop main process; on web there is nothing to switch on.
             { id: 'mods', icon: Boxes, labelKey: 'options.settingsPageMods', electronOnly: true },
             { id: 'developer', icon: Terminal, labelKey: 'options.settingsPageDeveloper' },
+            { id: 'about', icon: Info, labelKey: 'options.settingsPageAbout' },
         ],
     },
 ];

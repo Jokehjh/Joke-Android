@@ -15,7 +15,6 @@ import { FoundUpdateRow } from './FoundUpdateRow';
 import { ChinaDrivesRow } from './ChinaDrivesRow';
 import AnalysisModelsGroup from './AnalysisModelsGroup';
 import { useSettingsPage } from './settingsPageContext';
-import { useAppUpdateStore } from '../../../../stores/useAppUpdateStore';
 
 // src/components/modal/settings/pages/GeneralPage.tsx
 // The 通用 page: the interface language, what the app does when it starts and how its window
@@ -35,7 +34,6 @@ const O = {
     openPlayer: option(LAUNCH, 'openPlayerOnLaunch', 'options.openPlayerOnLaunch', { electronOnly: true }),
     titlebarButtons: option(LAUNCH, 'alwaysShowMainWindowTitlebar', 'options.alwaysShowMainWindowTitlebar'),
     updateCheck: option(UPDATE, 'enableUpdateCheck', 'options.enableUpdateCheck', { electronOnly: true }),
-    androidUpdatePrompt: option(UPDATE, 'appUpdatePromptEnabled', 'appUpdate.promptEnabled'),
     autoUpdate: option(UPDATE, 'enableAutoUpdate', 'options.enableAutoUpdate', { electronOnly: true }),
     updateChannel: option(UPDATE, 'updateChannel', 'options.updateChannel', { electronOnly: true }),
     ponderHints: option(PONDER, 'ponderHintVisibility', 'options.ponderHints'),
@@ -66,18 +64,6 @@ const GeneralPage: React.FC = () => {
     const setPhoneFitOrientation = useAndroidLayoutSettingsStore(state => state.setPhoneFitOrientation);
     const nativeStageEnabled = useDesktopSettingsStore(state => state.nativeStageEnabled);
     const setNativeStageEnabled = useDesktopSettingsStore(state => state.handleToggleNativeStage);
-    const appUpdateStatus = useAppUpdateStore(state => state.status);
-    const appUpdateManualResult = useAppUpdateStore(state => state.manualResult);
-    const appUpdatePromptEnabled = useAppUpdateStore(state => state.promptEnabled);
-    const setAppUpdatePromptEnabled = useAppUpdateStore(state => state.setPromptEnabled);
-    const checkAppUpdate = useAppUpdateStore(state => state.check);
-    const appUpdateLabel = appUpdateStatus === 'checking'
-        ? t('appUpdate.checking')
-        : appUpdateManualResult === 'up-to-date'
-            ? t('appUpdate.upToDate')
-            : appUpdateManualResult === 'failed'
-                ? t('appUpdate.checkFailed')
-                : t('appUpdate.checkNow');
     const [adaptiveDisplayEnabled, setAdaptiveDisplayEnabled] = React.useState(false);
     React.useEffect(() => {
         if (!IS_ANDROID_WEBVIEW) return;
@@ -185,25 +171,22 @@ const GeneralPage: React.FC = () => {
                     )}
                 </Group>
             )}
-            {(isElectron || IS_ANDROID_WEBVIEW) && (
+            {isElectron && (
                 <Group
                     def={UPDATE}
                     action={(
                         <Button
                             variant="quiet"
                             icon={RefreshCw}
-                            onClick={() => void (isElectron ? update.onCheckForUpdates() : checkAppUpdate(true))}
-                            disabled={isElectron
-                                ? (!electronSettings.ENABLE_UPDATE_CHECK || !updateStatus?.updateCheckSupported || updateStatus?.status === 'checking')
-                                : appUpdateStatus === 'checking'}
+                            onClick={() => void update.onCheckForUpdates()}
+                            disabled={!electronSettings.ENABLE_UPDATE_CHECK || !updateStatus?.updateCheckSupported || updateStatus?.status === 'checking'}
                         >
-                            {isElectron ? update.updateBadgeLabel : appUpdateLabel}
+                            {update.updateBadgeLabel}
                         </Button>
                     )}
-                    foot={isElectron ? t(autoUpdateSupported ? 'options.autoUpdateGithubNotice' : 'options.updateCheckGithubNotice') : t('appUpdate.checkNowHint')}
+                    foot={t(autoUpdateSupported ? 'options.autoUpdateGithubNotice' : 'options.updateCheckGithubNotice')}
                 >
-                    {isElectron ? <>
-                        <FoundUpdateRow />
+                    <FoundUpdateRow />
                         <ChinaDrivesRow />
                         <Row
                             option={O.updateCheck}
@@ -237,9 +220,6 @@ const GeneralPage: React.FC = () => {
                                 onChange={channel => void update.onUpdateChannelChange(channel as 'realeco' | 'limo' | 'cielo')}
                             />
                         </Row>
-                    </> : <Row option={O.androidUpdatePrompt} hint={t('appUpdate.promptEnabledDesc')}>
-                        <Toggle checked={appUpdatePromptEnabled} onChange={setAppUpdatePromptEnabled} />
-                    </Row>}
                 </Group>
             )}
 

@@ -191,7 +191,7 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
   // 开发服务器可以用 FOLIA_DEV_BUILD_KIND 钉住（Playwright 用）；vite build 不认这个变量。
   const buildKind = resolveDevBuildKindOverride(_config.command, process.env) ?? resolveBuildKind(process.env);
 
-  const appVersionLabel = process.env.APP_VERSION_LABEL?.trim() || 'Realeco';
+  const appVersionLabel = process.env.APP_VERSION_LABEL?.trim() || 'Joke';
   const appReleaseChannel = process.env.APP_RELEASE_CHANNEL?.trim().toLowerCase() || 'realeco';
   const dockerStackVersion = process.env.DOCKER_STACK_VERSION?.trim() || '';
 
@@ -286,6 +286,9 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
       react(),
       VitePWA({
         registerType: 'autoUpdate',
+        // 安卓包里的页面本来就在本地，Service Worker 只会让首次启动多缓存近 20MB，
+        // 更新时还会整页重载一次，所以原生构建不注入注册脚本。
+        injectRegister: process.env.FOLIA_BUILD_TARGET === 'capacitor' ? false : 'auto',
         includeAssets: ['icon.svg'],
         devOptions: {
           enabled: true

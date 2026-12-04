@@ -13,7 +13,7 @@ import { iconLabel } from './settings/pages/iconLabel';
 
 const FOLIA_GUIDE_URL = 'https://folia-site.cielaniska.top/guide/llm-routing';
 const FOLIA_DOCS_URL = 'https://folia-site.cielaniska.top/guide/';
-const FOLIA_REPOSITORY_URL = 'https://github.com/whycfawa/folia-android';
+const FOLIA_REPOSITORY_URL = '';
 
 const LINKS: SettingsGroupDef = { id: 'aiHelpLinks', titleKey: 'aiHelp.title' };
 const ASK_AI: SettingsGroupDef = { id: 'aiHelpPrompt', titleKey: 'aiHelp.askAiTitle' };
@@ -39,7 +39,6 @@ export const AiHelpPromptModal: React.FC<AiHelpPromptModalProps> = ({
             'I am using Folia and need help with a problem.',
             '',
             `Folia Guide: ${FOLIA_GUIDE_URL}`,
-            `Folia repository: ${FOLIA_REPOSITORY_URL}`,
             '',
             'Please read these references as context, then help me understand and solve the problem I describe next. Ask for any missing details before making assumptions, and give me steps I can try safely.'
         ].join('\n')

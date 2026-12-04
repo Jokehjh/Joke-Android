@@ -6,7 +6,6 @@ import MemoryMonitorWindow from '../../debug/MemoryMonitorWindow';
 import NowPlayingToast from './NowPlayingToast';
 import HifiSignalPathPanel from '../../hifi/HifiSignalPathPanel';
 import PerfCheckOverlay from '../../perfCheck/PerfCheckOverlay';
-import UpdateDialog from '../../appUpdate/UpdateDialog';
 import type { AppOverlaysModel } from './buildAppOverlaysModel';
 import { countRender } from '../../../dev/renderCount';
 import { useLatticeControlsStore } from '../../../stores/useLatticeControlsStore';
@@ -70,7 +69,6 @@ const AppOverlays: React.FC<AppOverlaysProps> = ({ model }) => {
             <HifiSignalPathPanel />
 
             {/* GitHub Release 更新弹窗：发现新版本且开启提示时出现。 */}
-            <UpdateDialog />
 
             {/* 性能检测在安卓上的全屏浮层：桌面上走独立窗口，这里什么都不画。 */}
             <PerfCheckOverlay />
