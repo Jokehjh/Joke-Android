@@ -10,7 +10,7 @@
 
 - 本仓库由 **Jokehjh** 于 **2026-12-04** 修改自 [Folia for Android](https://github.com/whycfawa/folia-android)（上游 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)），后续修改日期随提交记录更新。
 - 完整源码与许可证随每一版发布一并提供：源码即本仓库，许可证为仓库根目录的 [LICENSE](LICENSE)，Android 安装包内 `assets/public/LICENSE` 亦附带同一份全文。
-- 本仓库保留了上游全部提交历史（截至 2026-12-04 共 4,669 次提交），GitHub 提交作者面板可查到 64 位作者；源文件版权头与文档中保留其署名。
+- 本仓库保留了上游全部提交历史（上游历史共 4,600 余次提交），GitHub 提交作者面板可查到 64 位作者；源文件版权头与文档中保留其署名。
 - 原作者与贡献者名单见 [CONTRIBUTORS.md](CONTRIBUTORS.md) 的 83 项 all-contributors 记录（含 issue、文档、设计、测试等非代码贡献），与面板的 64 位代码作者口径不同，两者不矛盾。
 - 本仓库的改动部分版权归 Jokehjh，同样以 AGPL-3.0 授权。
 
