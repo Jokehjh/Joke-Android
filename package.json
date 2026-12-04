@@ -1,6 +1,6 @@
 {
   "name": "folia-major",
-  "productName": "Folia",
+  "productName": "Joke",
   "desktopName": "folia-major.desktop",
   "description": "Lyrics Reimagine",
   "author": {
@@ -8,7 +8,7 @@
     "email": "chthollyphile@users.noreply.github.com"
   },
   "private": true,
-  "version": "0.2.4",
+  "version": "0.2.5",
   "license": "AGPL-3.0",
   "type": "module",
   "main": "electron/main.cjs",
@@ -90,7 +90,7 @@
   "build": {
     "extends": "file:build/bundledSources.mjs",
     "appId": "top.izuna.foliamajor",
-    "productName": "Folia",
+    "productName": "Joke",
     "beforePack": "build/beforePack.cjs",
     "afterPack": "build/afterPack.cjs",
     "electronLanguages": [

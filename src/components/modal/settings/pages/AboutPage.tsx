@@ -10,7 +10,7 @@ const BASIC: SettingsGroupDef = { id: 'aboutBasic', titleKey: 'about.basic' };
 const LEGAL: SettingsGroupDef = { id: 'aboutLegal', titleKey: 'about.legal' };
 
 const VERSION_TEXT = `${__APP_VERSION_LABEL__} v${__APP_VERSION__}`;
-const PACKAGE_NAME = 'top.izuna.Jokemajor';
+const PACKAGE_NAME = 'io.github.jokehjh.joke';
 
 export const OPTIONS: SettingsOptionDef[] = [];
 
@@ -39,6 +39,12 @@ const AboutPage: React.FC = () => {
             <Group def={LEGAL} bare>
                 <Row label={t('about.license')}>
                     <Value>{t('about.licenseValue')}</Value>
+                </Row>
+                <Row label={t('about.sourceCode')}>
+                    <Link href="https://github.com/Jokehjh/Joke-Android">{t('about.sourceCodeValue')}</Link>
+                </Row>
+                <Row label={t('about.licenseFull')}>
+                    <Link href="https://github.com/Jokehjh/Joke-Android/blob/main/LICENSE">{t('about.licenseFullValue')}</Link>
                 </Row>
                 <Row sub notice={t('about.licenseNote')} />
                 <Row sub

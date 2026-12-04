@@ -1,5 +1,6 @@
 {
-  "name": "Folia",
-  "description": "A local music player that syncs with Netease Cloud Music lyrics, featuring AI-powered visual themes and kinetic typography effects.",
-  "requestFramePermissions": []
+  "name": "Joke",
+  "description": "Joke：基于 Folia 的 Android 音乐播放器二次开发版本",
+  "requestFramePermissions": [],
+  "short_name": "Joke"
 }

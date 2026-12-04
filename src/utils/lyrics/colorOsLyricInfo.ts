@@ -231,7 +231,7 @@ export const buildColorOsLyricInfo = (
         lyricType: 0,
         lyric,
         noLyric: false,
-        provider: 'top.izuna.foliamajor',
+        provider: 'io.github.jokehjh.joke',
         source: 'folia-sonnet',
         // 身份键：让 Bridge 能认出「这是同一首歌」，从而拒绝过期 payload。
         trackKey: `${songId}|${title}|${artist}|${durationSeconds}`,

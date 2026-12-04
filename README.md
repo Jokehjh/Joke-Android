@@ -1,14 +1,21 @@
 > **这个仓库是 Joke 的源码**
 >
-> Joke 是基于 [Folia for Android](https://github.com/whycfawa/folia-android)（其上游为 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)）的个人二次开发版本，包名 `top.izuna.Jokemajor`，面向 Android 手机使用。仍按上游项目的 **AGPL-3.0** 发布，原始版权与署名见 [LICENSE](LICENSE)、[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) 与下方 Folia 说明。
+> Joke 是基于 [Folia for Android](https://github.com/whycfawa/folia-android)（其上游为 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)）的个人二次开发版本，包名 `io.github.jokehjh.joke`，面向 Android 手机使用。仍按上游项目的 **AGPL-3.0** 发布，原始版权与署名见 [LICENSE](LICENSE)、[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) 与下方 Folia 说明。
 >
 > **本仓库与 Folia 上游作者无关，也不代表他们的立场。**
 >
 > 仓库只包含源码，不含签名密钥（`*.jks`、`keystore.properties` 不入库），也不含任何音乐内容或账号凭据；构建出来的安装包需要你自己的签名。
 
+## 修改声明与来源
+
+- 本仓库由 **Jokehjh** 于 **2026-12-04** 修改自 [Folia for Android](https://github.com/whycfawa/folia-android)（上游 [chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)），后续修改日期随提交记录更新。
+- 完整源码与许可证随每一版发布一并提供：源码即本仓库，许可证为仓库根目录的 [LICENSE](LICENSE)，Android 安装包内 `assets/public/LICENSE` 亦附带同一份全文。
+- 原作者与全部贡献者见 [CONTRIBUTORS.md](CONTRIBUTORS.md)（上游记录，共 83 项）与上游仓库的 Contributors 面板；本仓库仅在源文件版权头与上述文档中保留其署名。
+- 本仓库的改动部分版权归 Jokehjh，同样以 AGPL-3.0 授权。
+
 ## Joke 相对 Folia for Android 的改动
 
-- 包名改为 `top.izuna.Jokemajor`，启动图标与名称换成 Joke
+- 包名改为 `io.github.jokehjh.joke`，启动图标与名称换成 Joke
 - 移除了整个自动更新链路（设置页更新组、更新弹窗、后台检查、更新清单解析），安装包只由本仓库自行构建分发
 - 首页底部播放条进入首页时固定为缩小态，不再自动展开挡住内容
 - 设置页在手机窄屏下改为整页式分类菜单（不再与设置内容并排叠放）
@@ -47,7 +54,7 @@ Lyrics Reimagined // 辞曲新境
 [![GitHub release](https://img.shields.io/github/v/release/chthollyphile/folia-major?label=release)](https://github.com/whycfawa/folia-android/releases)
 [![GitHub stars](https://img.shields.io/github/stars/chthollyphile/folia-major?style=social)](https://github.com/whycfawa/folia-android/stargazers)
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-35-orange.svg?style=flat-square)](CONTRIBUTORS.md)
+[![All Contributors](https://img.shields.io/badge/all_contributors-83-orange.svg?style=flat-square)](CONTRIBUTORS.md)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 [使用指南](https://folia-site.cielaniska.top/guide/)
@@ -241,7 +248,10 @@ Folia 会读取音频文件元数据、同目录歌词和封面，并可通过�
 
 本项目主要用于展示播放动效、界面设计与相关工程实现。应用中涉及的在线音乐流媒体、歌词、专辑封面及其他内容，其版权均归对应权利人所有。
 
-本仓库及其源代码仅供个人学习、技术交流与非营利测试使用。请勿将其用于商业盈利用途。若因对在线资源的传播、加工或再分发而引发版权纠纷或其他责任，均由使用者自行承担，项目开发者不承担相关责任。
+> 以下这段是上游 README 的原文（上游作者的个人意愿说明）。它不构成本仓库 AGPL-3.0 许可的额外限制，
+> 本仓库的授权范围以 [LICENSE](LICENSE) 的条文为准。
+
+上游 README 原文：本仓库及其源代码仅供个人学习、技术交流与非营利测试使用。请勿将其用于商业盈利用途。若因对在线资源的传播、加工或再分发而引发版权纠纷或其他责任，均由使用者自行承担，项目开发者不承担相关责任。
 
 请始终尊重数字版权，并在条件允许时通过官方平台支持正版音乐。
 
