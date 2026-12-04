@@ -111,7 +111,7 @@ const INTROSPECTION_XML = `<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Obje
 `;
 
 /** 曲目的对象路径：trackKey 的哈希，只用对象路径收得下的字符。 */
-const trackIdPath = trackKey => `/top/izuna/folia/track/t${crypto.createHash('sha1').update(trackKey).digest('hex').slice(0, 24)}`;
+const trackIdPath = trackKey => `/io/github/jokehjh/joke/track/t${crypto.createHash('sha1').update(trackKey).digest('hex').slice(0, 24)}`;
 
 const toMicroseconds = seconds => BigInt(Math.max(0, Math.round(seconds * 1e6)));
 

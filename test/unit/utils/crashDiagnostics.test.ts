@@ -70,7 +70,7 @@ describe('crash diagnostics', () => {
             source: 'android-exit',
             thread: 'system',
             type: 'process-exit:CRASH_NATIVE',
-            message: 'process=top.izuna.foliamajor reason=CRASH_NATIVE status=11',
+            message: 'process=io.github.jokehjh.joke reason=CRASH_NATIVE status=11',
             stack: 'signal 11 (SIGSEGV)',
         }]);
         const getCrashDiagnostics = vi.fn(async () => ({ history: nativeHistory }));

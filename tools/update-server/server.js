@@ -14,7 +14,7 @@ const multer = require('multer');
 const PORT = Number(process.env.PORT || 8787);
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const COOKIE_NAME = 'folia_update_admin';
-const APP_ID = 'top.izuna.foliamajor';
+const APP_ID = 'io.github.jokehjh.joke';
 const CHANNELS = new Set(['stable', 'beta']);
 const MAX_APK_BYTES = 120 * 1024 * 1024;
 

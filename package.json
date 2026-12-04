@@ -89,7 +89,7 @@
   },
   "build": {
     "extends": "file:build/bundledSources.mjs",
-    "appId": "top.izuna.foliamajor",
+    "appId": "io.github.jokehjh.joke",
     "productName": "Joke",
     "beforePack": "build/beforePack.cjs",
     "afterPack": "build/afterPack.cjs",

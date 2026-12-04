@@ -45,7 +45,7 @@
 
 - `src/services/onlineMusic/omni.ts` 把播放地址挂到原生本地流服务
   （`LocalAudioServer` 的 `/remote-audio/<token>`，带 `Range` 与 `ACAO:*`）。
-- 白名单在 `android/app/src/main/java/top/izuna/foliamajor/LocalAudioServer.java`
+- 白名单在 `android/app/src/main/java/io/github/jokehjh/joke/LocalAudioServer.java`
   （`REMOTE_AUDIO_HOST_SUFFIXES` 含 `kugou.com`，酷狗 CDN 转发带官网 Referer）。
 - 未白名单的地址回退到 `src/services/onlinePlayback.ts` 的同源 blob 拉流：
   25 秒上限、一次重试、<4KB 视为占位符、按文件头补 MIME（`audioMimeTypeFor`）。

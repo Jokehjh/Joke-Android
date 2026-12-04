@@ -676,7 +676,7 @@ static bool hasInstanceExtension(const char* name) {
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeCreate(JNIEnv* env, jobject, jobject surface) {
+Java_io_github_jokehjh_joke_FoliaVulkanStageView_nativeCreate(JNIEnv* env, jobject, jobject surface) {
     if (!surface) { lastError = "null surface"; return 0; }
     ANativeWindow* window = ANativeWindow_fromSurface(env, surface);
     if (!window) { lastError = "null native window"; return 0; }
@@ -731,25 +731,25 @@ Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeCreate(JNIEnv* env, jobject
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeSetDaylight(JNIEnv*, jobject, jboolean daylight) {
+Java_io_github_jokehjh_joke_FoliaVulkanStageView_nativeSetDaylight(JNIEnv*, jobject, jboolean daylight) {
     State* s = state;
     if (s) s->daylight = daylight == JNI_TRUE;
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeSetMode(JNIEnv*, jobject, jint mode) {
+Java_io_github_jokehjh_joke_FoliaVulkanStageView_nativeSetMode(JNIEnv*, jobject, jint mode) {
     State* s = state;
     if (s) s->mode = mode;
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeSetPower(JNIEnv*, jobject, jfloat power) {
+Java_io_github_jokehjh_joke_FoliaVulkanStageView_nativeSetPower(JNIEnv*, jobject, jfloat power) {
     State* s = state;
     if (s) s->power = power < 0.0f ? 0.0f : (power > 1.0f ? 1.0f : power);
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeSetAccent(JNIEnv*, jobject, jint color) {
+Java_io_github_jokehjh_joke_FoliaVulkanStageView_nativeSetAccent(JNIEnv*, jobject, jint color) {
     State* s = state;
     if (!s) return;
     s->accent[0] = ((color >> 16) & 0xFF) / 255.0f;
@@ -759,24 +759,24 @@ Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeSetAccent(JNIEnv*, jobject,
 }
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeLastError(JNIEnv* env, jobject) {
+Java_io_github_jokehjh_joke_FoliaVulkanStageView_nativeLastError(JNIEnv* env, jobject) {
     return env->NewStringUTF(lastError.c_str());
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeHasPipeline(JNIEnv*, jobject) {
+Java_io_github_jokehjh_joke_FoliaVulkanStageView_nativeHasPipeline(JNIEnv*, jobject) {
     State* s = state;
     return (s != nullptr && s->pipeline != VK_NULL_HANDLE) ? JNI_TRUE : JNI_FALSE;
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeReady(JNIEnv*, jobject) {
+Java_io_github_jokehjh_joke_FoliaVulkanStageView_nativeReady(JNIEnv*, jobject) {
     State* s = state;
     return (s != nullptr && s->device != VK_NULL_HANDLE) ? JNI_TRUE : JNI_FALSE;
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeRender(JNIEnv*, jobject) {
+Java_io_github_jokehjh_joke_FoliaVulkanStageView_nativeRender(JNIEnv*, jobject) {
     State* s = state;
     if (!s || !s->device) return JNI_FALSE;
     vkWaitForFences(s->device, 1, &s->inFlight, VK_TRUE, UINT64_MAX);
@@ -808,7 +808,7 @@ Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeRender(JNIEnv*, jobject) {
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeUpdateText(JNIEnv* env, jobject, jint w, jint h, jintArray pixels) {
+Java_io_github_jokehjh_joke_FoliaVulkanStageView_nativeUpdateText(JNIEnv* env, jobject, jint w, jint h, jintArray pixels) {
     State* st = state;
     if (!st || !st->device || !st->descriptorSet) return;
     jint* data = env->GetIntArrayElements(pixels, nullptr);
@@ -819,7 +819,7 @@ Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeUpdateText(JNIEnv* env, job
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeUpdateAtlas(JNIEnv* env, jobject, jint width, jint height, jintArray pixels) {
+Java_io_github_jokehjh_joke_FoliaVulkanStageView_nativeUpdateAtlas(JNIEnv* env, jobject, jint width, jint height, jintArray pixels) {
     State* s = state;
     if (!s || !s->device || !pixels) return;
     jint* data = env->GetIntArrayElements(pixels, nullptr);
@@ -829,7 +829,7 @@ Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeUpdateAtlas(JNIEnv* env, jo
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeUpdateQuads(JNIEnv* env, jobject, jfloatArray data, jint count) {
+Java_io_github_jokehjh_joke_FoliaVulkanStageView_nativeUpdateQuads(JNIEnv* env, jobject, jfloatArray data, jint count) {
     State* s = state;
     if (!s || !s->device || !data || count <= 0) return;
     VkDeviceSize size = (VkDeviceSize) count * 8 * sizeof(float);
@@ -842,7 +842,7 @@ Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeUpdateQuads(JNIEnv* env, jo
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_top_izuna_foliamajor_FoliaVulkanStageView_nativeDestroy(JNIEnv*, jobject) {
+Java_io_github_jokehjh_joke_FoliaVulkanStageView_nativeDestroy(JNIEnv*, jobject) {
     State* s = state;
     if (!s) return;
     if (s->device) {
