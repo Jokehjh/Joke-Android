@@ -30,7 +30,7 @@ If a submitted PR cannot even perform its claimed functionality correctly in dir
 
 Before opening an issue, search existing issues and PRs to avoid duplicates. A bug report should include, where possible:
 
-- The Folia version, platform, and whether you are using the web or desktop application.
+- The Joke version, platform, and whether you are using the web or desktop application.
 - Repeatable reproduction steps, expected behavior, and actual behavior.
 - Relevant screenshots, error logs, and necessary configuration details.
 - Whether the issue can be reproduced in a version without your personal modifications.
