@@ -6,7 +6,7 @@ import type { Theme } from '../../../types';
 import { usePlayerBottomBarBottomPx } from '../../../hooks/usePlayerBottomBarBottomPx';
 import { useAndroidLayoutSettingsStore } from '../../../stores/useAndroidLayoutSettingsStore';
 import { usePlayerOverlayObstacle } from '../../../hooks/usePlayerOverlayLayout';
-import { holdCompanionHover, releaseCompanionHover, useBottomDockStore, useIsDockCompactWithCapsule } from '../../../stores/useBottomDockStore';
+import { holdCompanionHover, releaseCompanionHover, useBottomDockStore } from '../../../stores/useBottomDockStore';
 
 // src/components/panelTab/shell/PanelHandle.tsx
 // The round button at the bottom right of the playing page that opens the panel and, white, closes
@@ -55,16 +55,10 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
     const toggleButtonRef = React.useRef<HTMLButtonElement | null>(null);
     const trackEndIconRef = React.useRef<HTMLDivElement | null>(null);
     const trackFillRef = React.useRef<HTMLDivElement | null>(null);
-    // 紧凑档（窗口窄于 960，progress-bar v3）里按钮挂到进度条胶囊的右端：缩成 40、去掉自己的底色，
-    // 位置由 bottomDock.css 按 <html data-bottom-layout> 平移过去。挂着时没有左滑开命令面板的手势：
-    // 滑轨会横在胶囊上；命令面板从点胶囊或快捷行最右那一格开。
-    const isDocked = useIsDockCompactWithCapsule();
-    // 胶囊此刻的样子：右下角这颗展开/收起按钮跟着它换图标，按下去也反着写回同一个状态。
-    const capsule = useBottomDockStore(state => state.capsule);
-    const capsulePin = useBottomDockStore(state => state.capsulePin);
-    const hasCapsule = capsule !== 'none';
-    const capsuleOpen = capsule === 'expanded' || capsule === 'quick';
-    const canSlideOpenCommandPalette = !isOpen && Boolean(onOpenCommandPalette) && !isDocked;
+    // 这颗按钮自己的展开 / 收起：收起来时滑到屏幕最右边，展开时弹回来。
+    // 和中间那颗歌名胶囊无关，胶囊怎么变都不带动它。
+    const [handleExpanded, setHandleExpanded] = React.useState(true);
+    const canSlideOpenCommandPalette = !isOpen && Boolean(onOpenCommandPalette);
     // 按钮这一刻画不画（下面 AnimatePresence 的条件）。它被拿掉时浏览器不会补发 pointerleave：
     // 不在这里清掉，胶囊会一直当作还在悬停、一直展开着。
     const isButtonShown = !hideToggleButton && (!isOpen || showOpenPanelCloseButton) && !isCommandPaletteOpen;
@@ -83,7 +77,7 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
     }, [hideToggleButton]);
     // 以前收着的时候整颗按钮往右平移半颗、露出屏幕外，横屏贴边看着就像被裁掉了。改成原地缩小、压暗，
     // 位置永远留在安全区里，只让存在感变淡。
-    const toggleButtonMotionClass = (isOpen || isGuideLineVisible || isDragging || isDocked)
+    const toggleButtonMotionClass = (isOpen || isGuideLineVisible || isDragging)
         ? 'translate-x-0 opacity-100'
         : supportsHover
             ? 'translate-x-0 opacity-70 group-hover:opacity-100 md:opacity-100 md:hover:scale-105'
@@ -305,7 +299,7 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
     // 挂在胶囊上时，鼠标停在按钮上胶囊也算在悬停，不会从展开缩回去。只认鼠标和笔：
     // 手指点完浏览器会补发 mouseenter，又没有对应的离开，胶囊就会一直展开着。
     const handleCompanionPointerEnter = (event: React.PointerEvent<HTMLDivElement>) => {
-        if (isDocked && event.pointerType !== 'touch') {
+        if (event.pointerType !== 'touch') {
             holdCompanionHover();
         }
     };
@@ -356,15 +350,14 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
 
     return (
         <>
-        {/* 胶囊开关独立挂在屏幕最右侧，不再跟面板按钮一起被停靠到胶囊尾巴上：
-            横屏竖屏都贴右边，收起时向右滑出去一小截，展开时滑回来。 */}
+        {/* 这颗小箭头只控制下面那颗滑杆按钮：收起来 / 展开，不碰中间的胶囊。 */}
         <AnimatePresence initial={false}>
-            {hasCapsule && (
+            {isButtonShown && (
                 <motion.div
-                    key="capsule-pin-toggle"
-                    initial={{ opacity: 0, x: 24, scale: 0.8 }}
-                    animate={{ opacity: 1, x: capsuleOpen ? 0 : 26, scale: capsuleOpen ? 1 : 0.92 }}
-                    exit={{ opacity: 0, x: 24, scale: 0.8 }}
+                    key="panel-handle-toggle"
+                    initial={{ opacity: 0, y: 8, scale: 0.8 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 8, scale: 0.8 }}
                     transition={{ type: 'spring', stiffness: 430, damping: 27, mass: 0.7 }}
                     style={{
                         bottom: bottomBarBottomPx + 56,
@@ -374,21 +367,18 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
                 >
                     <motion.button
                         type="button"
-                        aria-label={capsuleOpen ? '收起播放胶囊' : '展开播放胶囊'}
+                        aria-label={handleExpanded ? '收起右侧控制按钮' : '展开右侧控制按钮'}
+                        aria-expanded={handleExpanded}
                         whileTap={{ scale: 0.86 }}
                         onPointerDown={event => event.stopPropagation()}
                         onClick={event => {
                             event.stopPropagation();
-                            useBottomDockStore.getState().toggleCapsulePin();
+                            setHandleExpanded(value => !value);
                         }}
-                        className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md shadow-lg border ${
-                            capsulePin !== null
-                                ? (isDaylight ? 'bg-black/10 border-black/20 text-zinc-900' : 'bg-white/20 border-white/30 text-white')
-                                : (isDaylight ? 'bg-white/70 border-black/10 text-zinc-700' : 'bg-black/40 border-white/10 text-white/90')
-                        }`}
+                        className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md shadow-lg border ${isDaylight ? 'bg-white/70 border-black/10 text-zinc-700' : 'bg-black/40 border-white/10 text-white/90'}`}
                     >
                         <motion.span
-                            animate={{ rotate: capsuleOpen ? 0 : 180 }}
+                            animate={{ rotate: handleExpanded ? 0 : 180 }}
                             transition={{ type: 'spring', stiffness: 380, damping: 24 }}
                             className="flex items-center justify-center"
                         >
@@ -402,12 +392,13 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
             {isButtonShown && (
                 <motion.div
                     initial={{ opacity: 0, x: 20, y: 12, scale: 0.92 }}
-                    animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                    // 收起时滑到屏幕最右边、稍微缩小，展开时弹回原位；横屏竖屏同一套。
+                    animate={{ opacity: handleExpanded ? 1 : 0.82, x: handleExpanded ? 0 : 26, y: 0, scale: handleExpanded ? 1 : 0.9 }}
                     exit={isCommandPaletteOpen
                         ? { opacity: 0, x: 0, y: 0, scale: 1 }
                         : { opacity: 0, x: 20, y: 12, scale: 0.92 }
                     }
-                    transition={{ duration: 0.24, ease: 'easeOut' }}
+                    transition={{ x: { type: 'spring', stiffness: 430, damping: 27, mass: 0.7 }, opacity: { duration: 0.24 }, y: { duration: 0.24 }, scale: { duration: 0.24 } }}
                     data-testid="panel-toggle"
                     ref={layoutRef}
                     onUpdate={invalidateLayout}
@@ -419,7 +410,7 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
                         // 横屏挖孔/圆角机型的右侧安全区要算进来，不然按钮会压到屏幕弧边上。
                         paddingRight: 'max(16px, calc(env(safe-area-inset-right) + 12px))',
                     }}
-                    className={`dock-companion dock-companion--panel ${isDocked ? 'is-docked' : ''} pointer-events-auto fixed right-0 z-[60] group w-20 flex flex-col items-end gap-2`}
+                    className="dock-companion dock-companion--panel pointer-events-auto fixed right-0 z-[60] group w-20 flex justify-end"
                     onMouseEnter={handleToggleButtonMouseEnter}
                     onMouseLeave={handleToggleButtonMouseLeave}
                     onPointerEnter={handleCompanionPointerEnter}
@@ -495,10 +486,7 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
                             className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 transform
                                 border-none absolute right-0 top-0 z-10 ${isOpen
                     ? 'bg-white text-black shadow-lg'
-                    : isDocked
-                    // 挂在胶囊上：胶囊的玻璃就是它的底，不再叠一层自己的。
-                        ? `bg-transparent ${isDaylight ? 'text-zinc-900 hover:bg-black/5' : 'text-white hover:bg-white/10'}`
-                        : `shadow-lg backdrop-blur-md ${isDaylight ? 'bg-white/70 text-zinc-900' : 'bg-black/40 text-white'}`}`}
+                    : `shadow-lg backdrop-blur-md ${isDaylight ? 'bg-white/70 text-zinc-900' : 'bg-black/40 text-white'}`}`}
                         >
                             {isOpen ? <X size={20} /> : <Settings2 size={20} />}
                         </button>
