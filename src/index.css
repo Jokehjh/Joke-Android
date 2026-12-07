@@ -464,3 +464,14 @@ html[data-click-through='active'] body .click-through-interactive * {
     animation: none;
     opacity: 0.9;
 }
+
+/* 设置页开着时，底下的播放胶囊、面板/墙体挂件、播放提示卡全部让位。
+   它们的层级有的比弹窗还高，个别还会在设置页里被重新挂载，单靠 z-index 盖不住；
+   直接隐掉最干净，关掉设置页时属性移除，它们照常回来。 */
+:root[data-settings-open='true'] .dock-companion,
+:root[data-settings-open='true'] .wall-tools-dock,
+:root[data-settings-open='true'] [data-folia-now-playing-toast],
+:root[data-settings-open='true'] [data-folia-player-bar] {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}

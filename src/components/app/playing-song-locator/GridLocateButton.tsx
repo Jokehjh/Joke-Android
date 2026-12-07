@@ -35,8 +35,9 @@ export const GridLocateButton: React.FC<GridLocateButtonProps> = ({ isDaylight, 
                 setPresses(count => count + 1);
                 onLocate();
             }}
-            // It moves with the action button below it: half out of the way on a narrow window, whole on a wide one.
-            className={`relative mr-1 flex h-10 w-10 translate-x-1/2 items-center justify-center rounded-full opacity-60 shadow-lg backdrop-blur-md transition-all duration-300 active:scale-90 group-hover:translate-x-0 group-hover:opacity-100 md:translate-x-0 md:opacity-100 md:hover:scale-105 ${isDaylight ? 'bg-white/70 text-zinc-900' : 'bg-black/40 text-white'}`}
+            // 和下面那颗列表按钮同宽（48）、同一根右边线：以前这里是 40 宽再右移半颗，
+            // 窄窗口下两颗按钮的中心线差 20px，看着就是没对齐。
+            className={`relative flex h-12 w-12 items-center justify-center rounded-full opacity-70 shadow-lg backdrop-blur-md transition-all duration-300 active:scale-90 group-hover:opacity-100 md:opacity-100 md:hover:scale-105 ${isDaylight ? 'bg-white/70 text-zinc-900' : 'bg-black/40 text-white'}`}
         >
             {isSeeking
                 ? <span className="locate-seeking pointer-events-none absolute inset-0 rounded-full border" style={{ borderColor: accentColor }} />

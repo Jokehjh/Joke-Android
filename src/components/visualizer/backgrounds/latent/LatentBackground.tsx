@@ -218,11 +218,11 @@ const LatentBackground: React.FC<LatentBackgroundProps> = ({
         const ditheringMount = ditheringRef.current?.paperShaderMount;
         const meshMount = meshRef.current?.paperShaderMount;
 
-        // 两个全屏层都按 30fps 画：这个背景的动画速度只有 0.01–0.05，60fps 里大半帧是重复的。
+        // 两个全屏层按屏幕刷新率画（上限 60）：这个背景的动画速度只有 0.01–0.05，60fps 里大半帧是重复的。
         // 手机上省下来的就是最贵的那部分全屏绘制。
         const releaseFrameCaps = [
-            capPaperShaderFrameRate(ditheringMount, 30),
-            capPaperShaderFrameRate(meshMount, 30),
+            capPaperShaderFrameRate(ditheringMount, 60),
+            capPaperShaderFrameRate(meshMount, 60),
         ];
 
         if (staticMode) {

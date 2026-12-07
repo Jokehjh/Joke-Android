@@ -355,6 +355,49 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
     }, []);
 
     return (
+        <>
+        {/* 胶囊开关独立挂在屏幕最右侧，不再跟面板按钮一起被停靠到胶囊尾巴上：
+            横屏竖屏都贴右边，收起时向右滑出去一小截，展开时滑回来。 */}
+        <AnimatePresence initial={false}>
+            {hasCapsule && (
+                <motion.div
+                    key="capsule-pin-toggle"
+                    initial={{ opacity: 0, x: 24, scale: 0.8 }}
+                    animate={{ opacity: 1, x: capsuleOpen ? 0 : 26, scale: capsuleOpen ? 1 : 0.92 }}
+                    exit={{ opacity: 0, x: 24, scale: 0.8 }}
+                    transition={{ type: 'spring', stiffness: 430, damping: 27, mass: 0.7 }}
+                    style={{
+                        bottom: bottomBarBottomPx + 56,
+                        paddingRight: 'max(16px, calc(env(safe-area-inset-right) + 12px))',
+                    }}
+                    className="pointer-events-auto fixed right-0 z-[62]"
+                >
+                    <motion.button
+                        type="button"
+                        aria-label={capsuleOpen ? '收起播放胶囊' : '展开播放胶囊'}
+                        whileTap={{ scale: 0.86 }}
+                        onPointerDown={event => event.stopPropagation()}
+                        onClick={event => {
+                            event.stopPropagation();
+                            useBottomDockStore.getState().toggleCapsulePin();
+                        }}
+                        className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md shadow-lg border ${
+                            capsulePin !== null
+                                ? (isDaylight ? 'bg-black/10 border-black/20 text-zinc-900' : 'bg-white/20 border-white/30 text-white')
+                                : (isDaylight ? 'bg-white/70 border-black/10 text-zinc-700' : 'bg-black/40 border-white/10 text-white/90')
+                        }`}
+                    >
+                        <motion.span
+                            animate={{ rotate: capsuleOpen ? 0 : 180 }}
+                            transition={{ type: 'spring', stiffness: 380, damping: 24 }}
+                            className="flex items-center justify-center"
+                        >
+                            <ChevronDown size={18} />
+                        </motion.span>
+                    </motion.button>
+                </motion.div>
+            )}
+        </AnimatePresence>
         <AnimatePresence>
             {isButtonShown && (
                 <motion.div
@@ -383,39 +426,6 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
                     onPointerLeave={handleCompanionPointerLeave}
                     onPointerDown={handleToggleHotspotPointerDown}
                 >
-                    {/* 胶囊展开/收起的开关：和中间那颗胶囊共用 store 里的同一个状态，按下有回弹，图标跟着翻转。 */}
-                    <AnimatePresence initial={false}>
-                        {hasCapsule && (
-                            <motion.button
-                                key="capsule-pin-toggle"
-                                type="button"
-                                aria-label={capsuleOpen ? '收起播放胶囊' : '展开播放胶囊'}
-                                initial={{ opacity: 0, scale: 0.7, y: 8 }}
-                                animate={{ opacity: 1, scale: 1, y: 0 }}
-                                exit={{ opacity: 0, scale: 0.7, y: 8 }}
-                                transition={{ type: 'spring', stiffness: 420, damping: 26, mass: 0.7 }}
-                                whileTap={{ scale: 0.86 }}
-                                onPointerDown={event => event.stopPropagation()}
-                                onClick={event => {
-                                    event.stopPropagation();
-                                    useBottomDockStore.getState().toggleCapsulePin();
-                                }}
-                                className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md shadow-lg border ${
-                                    capsulePin !== null
-                                        ? (isDaylight ? 'bg-black/10 border-black/20 text-zinc-900' : 'bg-white/20 border-white/30 text-white')
-                                        : (isDaylight ? 'bg-white/70 border-black/10 text-zinc-700' : 'bg-black/40 border-white/10 text-white/90')
-                                }`}
-                            >
-                                <motion.span
-                                    animate={{ rotate: capsuleOpen ? 0 : 180 }}
-                                    transition={{ type: 'spring', stiffness: 380, damping: 24 }}
-                                    className="flex items-center justify-center"
-                                >
-                                    <ChevronDown size={18} />
-                                </motion.span>
-                            </motion.button>
-                        )}
-                    </AnimatePresence>
                     {/* Wrapper for both track and button to guarantee perfect alignment across browsers */}
                     <div className={`relative w-12 h-12 transition-all duration-300 transform ${toggleButtonMotionClass}`}>
                         {/* osu! Slider Track */}
@@ -496,6 +506,7 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
                 </motion.div>
             )}
         </AnimatePresence>
+        </>
     );
 };
 

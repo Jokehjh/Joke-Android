@@ -1250,6 +1250,16 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     };
 
 
+    // 设置页打开期间把根节点打个标记：底下的播放胶囊、面板挂件、播放提示卡都在这一层之上被隐掉，
+    // 不然抽屉拉开时那几块玻璃会浮在设置页上面（之前那个方框盖住「主页与歌单」就是这个）。
+    useEffect(() => {
+        const root = document.documentElement;
+        root.setAttribute('data-settings-open', 'true');
+        return () => {
+            root.removeAttribute('data-settings-open');
+        };
+    }, []);
+
     return (
         <motion.div
             initial={{ opacity: 0 }}
@@ -1259,7 +1269,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             data-folia-keyboard-window="true"
             data-folia-settings-overlay="true"
             data-ponder-page-scope={activeTab === 'help' ? 'help-page' : 'settings-page'}
-            className="fixed inset-0 z-[100] flex items-center justify-center px-4 py-8 sm:px-5 sm:py-12"
+            className="fixed inset-0 z-[160] flex items-center justify-center px-4 py-8 sm:px-5 sm:py-12"
             style={{ backgroundColor: overlayBackground }}
             onMouseDown={handleOverlayMouseDown}
             onClick={(event) => handleBackdropClose(event, onClose)}
