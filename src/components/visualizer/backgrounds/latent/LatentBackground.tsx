@@ -11,6 +11,7 @@ import {
 } from '../../../../types';
 import { extractRepresentativeColors } from '../../../../utils/colorExtractor';
 import { updatePaperShaderUniforms } from '../../../../utils/paperShaderUniforms';
+import { capPaperShaderFrameRate } from '../../../../utils/paperShaderFrameCap';
 import { createPaperShaderReleaseRef, PAPER_SHADER_CONTEXT_ATTRIBUTES } from '../../../../utils/paperShaderContext';
 import { useFirstFrameDrawn } from '../../styleTransition/firstFrame';
 import { useBlendedColors } from '../useBlendedColors';
@@ -217,10 +218,17 @@ const LatentBackground: React.FC<LatentBackgroundProps> = ({
         const ditheringMount = ditheringRef.current?.paperShaderMount;
         const meshMount = meshRef.current?.paperShaderMount;
 
+        // 两个全屏层都按 30fps 画：这个背景的动画速度只有 0.01–0.05，60fps 里大半帧是重复的。
+        // 手机上省下来的就是最贵的那部分全屏绘制。
+        const releaseFrameCaps = [
+            capPaperShaderFrameRate(ditheringMount, 30),
+            capPaperShaderFrameRate(meshMount, 30),
+        ];
+
         if (staticMode) {
             ditheringMount?.setSpeed(0);
             meshMount?.setSpeed(0);
-            return;
+            return () => releaseFrameCaps.forEach(release => release());
         }
 
         let animationFrame = 0;
@@ -359,6 +367,11 @@ const LatentBackground: React.FC<LatentBackgroundProps> = ({
             if (settled) {
                 cancelAnimationFrame(animationFrame);
                 animationFrame = 0;
+                // 停稳之后把两层全屏着色器也彻底停掉：它们的漂移速度只有 0.01–0.05，暂停时继续
+                // 每帧重画一整屏，在手机上是纯浪费（实测停掉后空闲帧率从 8–10 回到 60）。
+                // 恢复播放时 loopKick 会把循环踢起来，下一帧重新写 speed。
+                ditheringRef.current?.paperShaderMount?.setSpeed(0);
+                meshRef.current?.paperShaderMount?.setSpeed(0);
             }
         };
 
@@ -371,6 +384,7 @@ const LatentBackground: React.FC<LatentBackgroundProps> = ({
         return () => {
             loopKickRef.current = null;
             cancelAnimationFrame(animationFrame);
+            releaseFrameCaps.forEach(release => release());
         };
     }, [audioBands, audioPower, showMesh, staticMode, tuning]);
 
