@@ -46,17 +46,11 @@ public class MainActivity extends BridgeActivity {
         CrashDiagnostics.install(getApplicationContext());
         clearWebViewCachesAfterAppUpdate();
         registerPlugin(FoliaNativePlugin.class);
-        registerPlugin(FoliaQishuiAudioPlugin.class);
         registerPlugin(FoliaAnalysisModelsPlugin.class);
         registerPlugin(FoliaModsPlugin.class);
         registerPlugin(FoliaNativeStagePlugin.class);
-        registerPlugin(FoliaAppleMusicPlugin.class);
-        registerPlugin(FoliaYtmPlugin.class);
-        registerPlugin(FoliaFnMusicPlugin.class);
-        registerPlugin(FoliaLxSandboxPlugin.class);
         registerPlugin(io.github.jokehjh.joke.coloros.FoliaColorOsLyricsPlugin.class);
         super.onCreate(savedInstanceState);
-        attachYtmSignInLauncher();
         CrashDiagnostics.recordText(
             getApplicationContext(),
             "activity-lifecycle",

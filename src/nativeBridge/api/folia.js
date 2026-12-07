@@ -93,9 +93,6 @@ import {
   handleKGPlaylistTracksNew,
   handleKGUserCloud,
 } from './kugou.js';
-import { handleBodianRequest } from './bodian.js';
-import { handleQishuiRequest } from './qishui.js';
-import { handleSpotifyRequest } from './spotify.js';
 
 function firstValue(...values) {
   for (const value of values) {
@@ -1539,15 +1536,6 @@ async function handleFoliaKugouRequest(input, url) {
 
 export async function handleFoliaApiRequest(input) {
   const { url, body, method } = parseInput(input);
-  if (input?.provider === 'spotify') {
-    return await handleSpotifyRequest(String(input.operation || ''), input.params || body || {});
-  }
-  if (input?.provider === 'bodian') {
-    return await handleBodianRequest(String(input.operation || ''), input.params || body || {});
-  }
-  if (input?.provider === 'qishui') {
-    return await handleQishuiRequest(String(input.operation || ''), input.params || body || {});
-  }
   if (input?.provider === 'qq') {
     return await handleFoliaQqRequest(input, url);
   }
