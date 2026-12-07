@@ -367,9 +367,19 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     // 变成命令面板期间胶囊照常收起或展开，只是看不见：它在面板接手的那一刻就立刻隐去，
     // 收起时透过遮罩看不到它往下缩；面板收回时量的正是它此刻的样子，收回去的宽度就对得上。
     // 首页只留缩小状态：不因为悬停/暂停/回弹把它撑成详情卡片，只有拖位置、选槽位这些设置动作才展开。
-    const showExpanded = currentView === 'home'
+    const autoExpanded = currentView === 'home'
         ? (isPositioning || slotPicker !== null || showSlotSuggestion || slotCustomization.isShowingChange)
         : (isPositioning || hoverExpands || (isTouchRevealed && currentView === 'player') || slotPicker !== null || showSlotSuggestion || slotCustomization.isShowingChange || (canAutoExpand && playerState !== PlayerState.PLAYING && !isHoverSuppressed));
+    // 右下角那颗展开/收起按钮会往 store 里钉一个手动状态：钉开时常开，钉收时常收，null 时完全回到上面的自动逻辑。
+    const capsulePin = useBottomDockStore(state => state.capsulePin);
+    // 换页时把手动钉住放掉：在首页钉成常开、切到播放页还开着会很怪。
+    const lastViewRef = useRef(currentView);
+    useEffect(() => {
+        if (lastViewRef.current === currentView) return;
+        lastViewRef.current = currentView;
+        useBottomDockStore.getState().setCapsulePin(null);
+    }, [currentView]);
+    const showExpanded = capsulePin === null ? autoExpanded : capsulePin;
     showExpandedRef.current = showExpanded;
 
     // 胶囊的离散状态写进 store（再写到 <html data-capsule>）：挂件、卡片让位、字幕按它摆，不量胶囊。

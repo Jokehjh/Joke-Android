@@ -1,7 +1,7 @@
 import React from 'react';
 import { PANEL_SLIDE_CLAMP_PX, PANEL_SLIDE_TRACK_BASE_PX, PANEL_SLIDE_TRACK_FULL_PX, PANEL_SLIDE_TRIGGER_PX } from '../../../utils/panelSlideGesture';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings2, X, Command } from 'lucide-react';
+import { Settings2, X, Command, ChevronDown } from 'lucide-react';
 import type { Theme } from '../../../types';
 import { usePlayerBottomBarBottomPx } from '../../../hooks/usePlayerBottomBarBottomPx';
 import { useAndroidLayoutSettingsStore } from '../../../stores/useAndroidLayoutSettingsStore';
@@ -59,6 +59,11 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
     // 位置由 bottomDock.css 按 <html data-bottom-layout> 平移过去。挂着时没有左滑开命令面板的手势：
     // 滑轨会横在胶囊上；命令面板从点胶囊或快捷行最右那一格开。
     const isDocked = useIsDockCompactWithCapsule();
+    // 胶囊此刻的样子：右下角这颗展开/收起按钮跟着它换图标，按下去也反着写回同一个状态。
+    const capsule = useBottomDockStore(state => state.capsule);
+    const capsulePin = useBottomDockStore(state => state.capsulePin);
+    const hasCapsule = capsule !== 'none';
+    const capsuleOpen = capsule === 'expanded' || capsule === 'quick';
     const canSlideOpenCommandPalette = !isOpen && Boolean(onOpenCommandPalette) && !isDocked;
     // 按钮这一刻画不画（下面 AnimatePresence 的条件）。它被拿掉时浏览器不会补发 pointerleave：
     // 不在这里清掉，胶囊会一直当作还在悬停、一直展开着。
@@ -76,11 +81,13 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
             releaseCompanionHover(true);
         };
     }, [hideToggleButton]);
+    // 以前收着的时候整颗按钮往右平移半颗、露出屏幕外，横屏贴边看着就像被裁掉了。改成原地缩小、压暗，
+    // 位置永远留在安全区里，只让存在感变淡。
     const toggleButtonMotionClass = (isOpen || isGuideLineVisible || isDragging || isDocked)
         ? 'translate-x-0 opacity-100'
         : supportsHover
-            ? 'translate-x-1/2 opacity-60 group-hover:translate-x-0 group-hover:opacity-100 md:translate-x-0 md:opacity-100 md:hover:scale-105'
-            : 'translate-x-1/2 opacity-60';
+            ? 'translate-x-0 opacity-70 group-hover:opacity-100 md:opacity-100 md:hover:scale-105'
+            : 'translate-x-0 opacity-70';
     const setCommandDestinationFeedback = (progress: number) => {
         const iconContainer = trackEndIconRef.current;
         if (!iconContainer) {
@@ -364,14 +371,51 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
                     // 挂上、取下只动 CSS 的 translate / scale，尺寸观察和 framer 的 onUpdate 都不会响：
                     // 平移走完再请模组的 player.layout 量一次，不然它拿到的是半路的位置。
                     onTransitionEnd={invalidateLayout}
-                    style={{ bottom: bottomBarBottomPx }}
-                    className={`dock-companion dock-companion--panel ${isDocked ? 'is-docked' : ''} pointer-events-auto fixed right-0 z-[60] pr-4 md:pr-8 group w-20 flex justify-end`}
+                    style={{
+                        bottom: bottomBarBottomPx,
+                        // 横屏挖孔/圆角机型的右侧安全区要算进来，不然按钮会压到屏幕弧边上。
+                        paddingRight: 'max(16px, calc(env(safe-area-inset-right) + 12px))',
+                    }}
+                    className={`dock-companion dock-companion--panel ${isDocked ? 'is-docked' : ''} pointer-events-auto fixed right-0 z-[60] group w-20 flex flex-col items-end gap-2`}
                     onMouseEnter={handleToggleButtonMouseEnter}
                     onMouseLeave={handleToggleButtonMouseLeave}
                     onPointerEnter={handleCompanionPointerEnter}
                     onPointerLeave={handleCompanionPointerLeave}
                     onPointerDown={handleToggleHotspotPointerDown}
                 >
+                    {/* 胶囊展开/收起的开关：和中间那颗胶囊共用 store 里的同一个状态，按下有回弹，图标跟着翻转。 */}
+                    <AnimatePresence initial={false}>
+                        {hasCapsule && (
+                            <motion.button
+                                key="capsule-pin-toggle"
+                                type="button"
+                                aria-label={capsuleOpen ? '收起播放胶囊' : '展开播放胶囊'}
+                                initial={{ opacity: 0, scale: 0.7, y: 8 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0.7, y: 8 }}
+                                transition={{ type: 'spring', stiffness: 420, damping: 26, mass: 0.7 }}
+                                whileTap={{ scale: 0.86 }}
+                                onPointerDown={event => event.stopPropagation()}
+                                onClick={event => {
+                                    event.stopPropagation();
+                                    useBottomDockStore.getState().toggleCapsulePin();
+                                }}
+                                className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md shadow-lg border ${
+                                    capsulePin !== null
+                                        ? (isDaylight ? 'bg-black/10 border-black/20 text-zinc-900' : 'bg-white/20 border-white/30 text-white')
+                                        : (isDaylight ? 'bg-white/70 border-black/10 text-zinc-700' : 'bg-black/40 border-white/10 text-white/90')
+                                }`}
+                            >
+                                <motion.span
+                                    animate={{ rotate: capsuleOpen ? 0 : 180 }}
+                                    transition={{ type: 'spring', stiffness: 380, damping: 24 }}
+                                    className="flex items-center justify-center"
+                                >
+                                    <ChevronDown size={18} />
+                                </motion.span>
+                            </motion.button>
+                        )}
+                    </AnimatePresence>
                     {/* Wrapper for both track and button to guarantee perfect alignment across browsers */}
                     <div className={`relative w-12 h-12 transition-all duration-300 transform ${toggleButtonMotionClass}`}>
                         {/* osu! Slider Track */}

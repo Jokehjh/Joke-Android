@@ -26,6 +26,8 @@ type BottomDockState = {
     /** 换档追踪开着（只在主窗口）；没开时不往 <html> 写属性，OBS 之类的页面不受影响。 */
     isTracking: boolean;
     capsule: DockCapsuleState;
+    /** 手动钉住胶囊的开合：null 跟随自动逻辑，true 常开，false 常收。 */
+    capsulePin: boolean | null;
     /** 挂在胶囊右端的按钮，按登记者记：同一时刻可能有两份（换页的交接里）。 */
     companions: Record<string, true>;
     /** 指针在挂着的按钮上：胶囊当作还在悬停，免得指针从胶囊挪到按钮上那一下胶囊收起来。 */
@@ -37,6 +39,8 @@ type BottomDockState = {
     setLayout: (layout: BottomLayout) => void;
     setTracking: (isTracking: boolean) => void;
     setCapsule: (capsule: DockCapsuleState) => void;
+    setCapsulePin: (pin: boolean | null) => void;
+    toggleCapsulePin: () => void;
     setCompanion: (id: string, attached: boolean) => void;
     setCompanionHovered: (hovered: boolean) => void;
     setCompanionOpen: (id: string, open: boolean) => void;
@@ -54,6 +58,7 @@ export const useBottomDockStore = create<BottomDockState>(set => ({
     layoutChangedAt: 0,
     isTracking: false,
     capsule: 'none',
+    capsulePin: null,
     companions: {},
     companionHovered: false,
     openCompanions: {},
@@ -63,6 +68,13 @@ export const useBottomDockStore = create<BottomDockState>(set => ({
         : { layout, layoutChangedAt: typeof performance === 'undefined' ? 0 : performance.now() })),
     setTracking: isTracking => set(state => (state.isTracking === isTracking ? state : { isTracking })),
     setCapsule: capsule => set(state => (state.capsule === capsule ? state : { capsule })),
+    setCapsulePin: capsulePin => set(state => (state.capsulePin === capsulePin ? state : { capsulePin })),
+    // 按下时按当前样子反着来：收着就钉开，开着就钉收；再按一次回到自动。
+    toggleCapsulePin: () => set(state => {
+        if (state.capsulePin !== null) return { capsulePin: null };
+        const expanded = state.capsule === 'expanded' || state.capsule === 'quick';
+        return { capsulePin: !expanded };
+    }),
     setCompanion: (id, attached) => set(state => {
         const companions = withKey(state.companions, id, attached);
         return companions === state.companions ? state : { companions };
