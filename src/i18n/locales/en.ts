@@ -3093,6 +3093,7 @@ export default {
       "market-offline": "Cannot reach the mod market",
       "market-timeout": "The mod market took too long to answer",
       "market-too-large": "The package is over the size limit",
+      "market-client-missing": "This mod only has a background (main) entry, which Android cannot run; installing it would add an empty card",
       "market-catalog-format": "The mod market's catalog is in a format this app does not read",
       "market-readme-url": "This description is not on the mod market",
       "enable-failed": "Could not enable the mod: {{value}}",
@@ -9001,6 +9002,20 @@ export default {
     "sourceCodeValue": "github.com/Jokehjh/Joke-Android",
     "licenseFull": "Full licence text",
     "licenseFullValue": "LICENSE (bundled with the app)",
+    "updateUnsupported": "This build has no update channel",
+    "updateDownloading": "Downloading {{percent}}%",
+    "updateVerifying": "Download complete, verifying package…",
+    "updateReady": "Downloaded, ready to install",
+    "updateInstalling": "Opening the system installer…",
+    "updatePermission": "Allow installing unknown apps; it will continue automatically",
+    "updateOpenSettings": "Open install permission",
+    "updateRetry": "Retry",
+    "updateError": {
+      "network": "Could not reach the update server",
+      "malformed": "The server has no usable version information",
+      "download": "The download failed; check the network and try again",
+      "install": "The installer did not finish — the app may not have permission to install apps"
+    },
     "contentCopyrightHint": "Songs, lyrics and artwork belong to their respective rights holders; this app provides no content of its own and only plays and displays it. Full licence text: ",
     "update": "Version update",
     "updateChannel": "Update manifest URL",
@@ -9017,5 +9032,10 @@ export default {
     "updateFailed": "Check failed — wrong URL or no network",
     "updateAvailable": "Version {{version}} available",
     "updateNotConfigured": "No update manifest URL yet",
+  },
+  "welcome": {
+    "title": "Welcome to Joke",
+    "tagline": "Lyrics light up line by line, ready to sing along.",
+    "start": "Get started"
   }
 } as const;

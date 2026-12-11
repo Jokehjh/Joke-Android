@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { CopyButton, Group, Link, Row, Value, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
+import { AboutUpdateRow } from '../../../appUpdate/AboutUpdateRow';
 
 // src/components/modal/settings/pages/AboutPage.tsx
 // The 关于 page: what this build is, who made it from what, and the licence it ships under.
@@ -29,6 +30,7 @@ const AboutPage: React.FC = () => {
                         <CopyButton text={VERSION_TEXT} />
                     </span>
                 </Row>
+                <AboutUpdateRow />
                 <Row label={t('about.buildType')}>
                     <Value>{t('about.buildTypeValue')}</Value>
                 </Row>

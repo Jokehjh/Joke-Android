@@ -184,7 +184,8 @@ export const TrackListItem = React.memo<{
             style={style} 
             className="px-2 py-1"
         >
-            <div 
+            <div
+                data-native-list-row="track"
                 onClick={isUnavailable ? undefined : onPlay}
                 className={`flex items-center gap-3 p-2 rounded-lg transition-colors w-full h-full ${
                     isUnavailable 
@@ -268,7 +269,8 @@ export const CollectionListItem = React.memo<{
             style={style} 
             className="px-2 py-1"
         >
-            <div 
+            <div
+                data-native-list-row="collection"
                 onClick={onClick}
                 className={`flex items-center gap-3 p-2 rounded-lg transition-colors w-full h-full ${
                     isActive

@@ -82,6 +82,23 @@ const AppShell: React.FC<AppShellProps> = ({
     usePlayerOverlayReservation('window-titlebar-reveal', 'window', titlebarRevealArea, usesCustomWindowChrome);
     // Light or dark and the theme, for the shared parts that colour themselves wherever they open (a dialog's sheet).
     const kitTheme = useMemo(() => ({ isDaylight, theme }), [isDaylight, theme]);
+
+    useEffect(() => {
+        document.documentElement.dataset.nativeSurface = isDaylight ? 'light' : 'dark';
+        const capacitorPlatform = (window as unknown as { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.();
+        const isAndroidRuntime = capacitorPlatform === 'android';
+        const isPhoneFitLayout = document.documentElement.dataset.foliaPhoneFit === 'true';
+        if (isAndroidRuntime || isPhoneFitLayout) {
+            document.documentElement.dataset.jkNative = 'true';
+        } else {
+            delete document.documentElement.dataset.jkNative;
+        }
+        return () => {
+            delete document.documentElement.dataset.nativeSurface;
+            delete document.documentElement.dataset.jkNative;
+        };
+    }, [isDaylight]);
+
     const [sheetLayer, setSheetLayer] = useState<HTMLDivElement | null>(null);
     const [isWindowMaximized, setIsWindowMaximized] = useState(false);
     const [isWindowFullscreen, setIsWindowFullscreen] = useState(false);
@@ -216,6 +233,7 @@ const AppShell: React.FC<AppShellProps> = ({
         <div
             ref={layoutRootRef}
             data-folia-app-shell="true"
+            data-native-surface={isDaylight ? 'light' : 'dark'}
             className="fixed inset-0 w-full h-full flex flex-col overflow-hidden font-sans transition-colors duration-500"
             style={{
                 ...appStyle,

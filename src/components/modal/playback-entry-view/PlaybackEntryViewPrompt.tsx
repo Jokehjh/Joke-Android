@@ -96,7 +96,11 @@ const PromptPanel: React.FC<{ theme?: Theme | null; pages: readonly PromptPage[]
         setPageIndex(Math.max(0, Math.min(pages.length - 1, nextIndex)));
     };
 
-    const accentColor = theme?.accentColor || (isDaylight ? '#3b82f6' : '#60a5fa');
+    // Native skin: one amber hue, no second accent colour anywhere in the UI.
+    const nativeSkin = typeof document !== 'undefined' && document.documentElement.dataset.jkNative === 'true';
+    const accentColor = nativeSkin
+        ? (isDaylight ? '#B4791F' : '#E9B45C')
+        : (theme?.accentColor || (isDaylight ? '#3b82f6' : '#60a5fa'));
     const bgClass = isDaylight ? 'bg-white border-zinc-200' : 'bg-[#18181b] border-zinc-800';
     const textPrimary = isDaylight ? 'text-zinc-900' : 'text-zinc-50';
     const textSecondary = isDaylight ? 'text-zinc-500' : 'text-zinc-400';

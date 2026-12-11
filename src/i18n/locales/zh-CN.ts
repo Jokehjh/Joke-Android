@@ -3093,6 +3093,7 @@ export default {
       "market-offline": "连不上模组市场",
       "market-timeout": "连接模组市场超时",
       "market-too-large": "安装包超出大小限制",
+      "market-client-missing": "这个模组只有后台（main）入口，Android 上跑不起来，装进去也只是一张空卡",
       "market-catalog-format": "模组市场的目录格式无法识别",
       "market-readme-url": "这份说明不在模组市场上",
       "enable-failed": "启用模组失败：{{value}}",
@@ -9014,6 +9015,25 @@ export default {
     "updateFailed": "检查失败，地址或网络有问题",
     "updateAvailable": "发现新版本 {{version}}",
     "updateNotConfigured": "还没有填更新地址",
-    "contentCopyrightHint": "歌曲、歌词、封面等内容的版权归各权利人所有；本应用不提供任何内容，只作为播放与展示工具。许可证全文见 "
+    "updateUnsupported": "这个版本没有更新通道",
+    "updateDownloading": "正在下载 {{percent}}%",
+    "updateVerifying": "下载完成，正在校验安装包…",
+    "updateReady": "已下载，可以安装了",
+    "updateInstalling": "正在打开系统安装器…",
+    "updatePermission": "请允许安装未知应用，授权后会自动继续",
+    "updateOpenSettings": "打开安装权限",
+    "updateRetry": "重试",
+    "updateError": {
+      "network": "连不上更新服务器",
+      "malformed": "服务器上没有可用的版本信息",
+      "download": "下载失败，检查网络后重试",
+      "install": "安装没有完成，可能没给「安装未知应用」权限"
+    },
+    "contentCopyrightHint": "歌曲、歌词、封面等内容的版权归各权利人所有；本应用不提供任何内容，只作为播放与展示工具。许可证全文见 ",
+  },
+  "welcome": {
+    "title": "欢迎使用 Joke",
+    "tagline": "歌词一句一句亮起，点开就能跟着唱。",
+    "start": "开始体验"
   }
 } as const;

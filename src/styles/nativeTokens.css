@@ -1,0 +1,153 @@
+/*
+ * JOKE × Stringers Native design tokens.
+ * Source: DESIGN.md / https://stringers.io/styles/cards/native.md
+ * Visual only — no effect on playback, data or native bridges.
+ */
+
+html[data-jk-native='true'][data-native-surface='light'] {
+    --jk-canvas: #f6f6f4;
+    --jk-canvas-deep: #f1f1ee;
+    --jk-mist: #dce5eb;
+    --jk-mist-soft: #eef2f4;
+    --jk-haze: #f7ead7;
+    --jk-glow: #f2c97a;
+    --jk-glow-soft: rgba(242, 201, 122, 0.34);
+    --jk-well: #ecece9;
+    --jk-hairline: #dcdcd8;
+
+    --jk-ink: #111113;
+    --jk-ink-2: #6e6e73;
+    --jk-ink-3: #b4b4b9;
+    --jk-amber: #b4791f;
+    --jk-amber-strong: #966318;
+    --jk-amber-soft: rgba(180, 121, 31, 0.12);
+    --jk-on-amber: #111113;
+
+    --jk-glass: rgba(255, 255, 255, 0.72);
+    --jk-glass-strong: rgba(255, 255, 255, 0.82);
+    --jk-glass-clear: rgba(255, 255, 255, 0.5);
+    --jk-glass-edge: rgba(255, 255, 255, 0.78);
+    --jk-scrim: rgba(17, 17, 19, 0.26);
+
+    --jk-shadow: 0 10px 30px rgba(17, 17, 19, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    --jk-shadow-soft: 0 8px 24px rgba(17, 17, 19, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+    --jk-shadow-float: 0 18px 48px rgba(17, 17, 19, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+
+    color-scheme: light;
+}
+
+html[data-jk-native='true'][data-native-surface='dark'] {
+    --jk-canvas: #0b0b0d;
+    --jk-canvas-deep: #08080a;
+    --jk-mist: #141a20;
+    --jk-mist-soft: #101317;
+    --jk-haze: #1a1510;
+    --jk-glow: #f3cb84;
+    --jk-glow-soft: rgba(243, 203, 132, 0.18);
+    --jk-well: rgba(255, 255, 255, 0.08);
+    --jk-hairline: rgba(255, 255, 255, 0.1);
+
+    --jk-ink: #f5f5f7;
+    --jk-ink-2: #98989f;
+    --jk-ink-3: #6c6c74;
+    --jk-amber: #e9b45c;
+    --jk-amber-strong: #f3cb84;
+    --jk-amber-soft: rgba(233, 180, 92, 0.16);
+    --jk-on-amber: #111113;
+
+    --jk-glass: rgba(44, 44, 48, 0.6);
+    --jk-glass-strong: rgba(34, 34, 38, 0.78);
+    --jk-glass-clear: rgba(44, 44, 48, 0.4);
+    --jk-glass-edge: rgba(255, 255, 255, 0.1);
+    --jk-scrim: rgba(0, 0, 0, 0.46);
+
+    --jk-shadow: 0 18px 48px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --jk-shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --jk-shadow-float: 0 24px 64px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+
+    color-scheme: dark;
+}
+
+/* Geometry, spacing and type are the same in both appearances. */
+html[data-jk-native='true'] {
+    /* One hue only: every legacy accent in the app resolves to the Native amber. */
+    --text-accent: var(--jk-amber) !important;
+    --text-on-accent: var(--jk-ink) !important;
+
+    --jk-radius-ribbon: 8px;
+    --jk-radius-control: 14px;
+    --jk-radius-tile: 24px;
+    --jk-radius-panel: 26px;
+    --jk-radius-hero: 28px;
+    --jk-radius-full: 9999px;
+
+    --jk-space-page-hero: 20px;
+    --jk-space-page-list: 16px;
+    --jk-space-panel-gap: 14px;
+    --jk-space-panel-pad: 18px;
+    --jk-row-height: 54px;
+    --jk-row-two-line-height: 66px;
+
+    --jk-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC",
+        "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+    --jk-font-number: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+
+    --jk-type-hero: 96px;
+    --jk-type-figure: 64px;
+    --jk-type-tile: 36px;
+    --jk-type-title: 34px;
+    --jk-type-key: 26px;
+    --jk-type-statement: 20px;
+    --jk-type-row: 16px;
+    --jk-type-note: 14px;
+    --jk-type-label: 13px;
+}
+
+/*
+ * The Folia settings kit reads --st-*; these are declared with !important so a page that hands
+ * its own palette down inline (settingsTokens) still lands on the Native one.
+ */
+html[data-jk-native='true'] {
+    --st-win: var(--jk-glass-strong) !important;
+    --st-side: color-mix(in srgb, var(--jk-glass) 70%, transparent) !important;
+    --st-card: color-mix(in srgb, var(--jk-glass) 84%, transparent) !important;
+    --st-menu: var(--jk-glass-strong) !important;
+    --st-raise: #ffffff !important;
+    --st-knob: #ffffff !important;
+    --st-pv: color-mix(in srgb, var(--jk-well) 76%, transparent) !important;
+    --st-t1: var(--jk-ink) !important;
+    --st-t2: var(--jk-ink-2) !important;
+    --st-t3: var(--jk-ink-3) !important;
+    --st-line: color-mix(in srgb, var(--jk-ink) 9%, transparent) !important;
+    --st-line2: color-mix(in srgb, var(--jk-ink) 16%, transparent) !important;
+    --st-fill: color-mix(in srgb, var(--jk-ink) 6%, transparent) !important;
+    --st-fill2: color-mix(in srgb, var(--jk-ink) 10%, transparent) !important;
+    --st-track: color-mix(in srgb, var(--jk-ink) 14%, transparent) !important;
+    --st-accent: var(--jk-amber) !important;
+    --st-on-accent: var(--jk-ink) !important;
+    --st-glow: var(--jk-glow) !important;
+    --pn-glass: var(--jk-glass-strong) !important;
+    --pn-shadow: var(--jk-shadow) !important;
+
+    --bg-color: var(--jk-canvas) !important;
+    --text-primary: var(--jk-ink) !important;
+    --text-secondary: var(--jk-ink-2) !important;
+    --text-accent: var(--jk-amber) !important;
+    --text-on-accent: var(--jk-ink) !important;
+    --primary-color: var(--jk-amber) !important;
+    --accent-color: var(--jk-amber) !important;
+    --secondary-color: var(--jk-ink-2) !important;
+    --border-color: color-mix(in srgb, var(--jk-ink) 10%, transparent) !important;
+    --panel-bg: var(--jk-glass) !important;
+    --card-bg: var(--jk-glass) !important;
+    --glass-bg: var(--jk-glass) !important;
+}
+
+html[data-jk-native='true'][data-native-surface='dark'] {
+    --st-raise: #3a3a40 !important;
+    --st-line: rgba(255, 255, 255, 0.08) !important;
+    --st-line2: rgba(255, 255, 255, 0.14) !important;
+    --st-fill: rgba(255, 255, 255, 0.07) !important;
+    --st-fill2: rgba(255, 255, 255, 0.12) !important;
+    --st-track: rgba(255, 255, 255, 0.16) !important;
+}
