@@ -20,10 +20,14 @@ const AboutPage: React.FC = () => {
 
     return (
         <>
+            <div className="jk-about-hero">
+                <div className="jk-about-hero-eyebrow">{t('about.appNameValue')}</div>
+                <div className="jk-about-hero-figure">
+                    <span className="jk-about-hero-v">v</span>{__APP_VERSION__}
+                </div>
+                <div className="jk-about-hero-caption">{t('about.buildTypeValue')}</div>
+            </div>
             <Group def={BASIC} bare>
-                <Row label={t('about.appName')}>
-                    <Value>{t('about.appNameValue')}</Value>
-                </Row>
                 <Row label={t('about.version')}>
                     <span className="flex min-w-0 items-center gap-2">
                         <span className="min-w-0 select-text text-right font-mono text-xs text-[color:var(--st-t2)] [overflow-wrap:anywhere]">{VERSION_TEXT}</span>
@@ -31,9 +35,6 @@ const AboutPage: React.FC = () => {
                     </span>
                 </Row>
                 <AboutUpdateRow />
-                <Row label={t('about.buildType')}>
-                    <Value>{t('about.buildTypeValue')}</Value>
-                </Row>
                 <Row label={t('about.packageName')}>
                     <Value>{PACKAGE_NAME}</Value>
                 </Row>

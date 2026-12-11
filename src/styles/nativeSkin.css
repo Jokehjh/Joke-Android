@@ -516,3 +516,55 @@ html[data-jk-native='true'] .bravais-seam::after {
     background-image: none !important;
     opacity: 0 !important;
 }
+
+/* ------------------------------------------------------------ about hero */
+
+.jk-about-hero {
+    padding: 18px 4px 10px;
+}
+
+.jk-about-hero-eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--jk-ink-3, #b4b4b9);
+}
+
+.jk-about-hero-figure {
+    margin-top: 2px;
+    font-size: 46px;
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--jk-ink, #111113);
+}
+
+.jk-about-hero-v {
+    margin-right: 2px;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--jk-ink-3, #b4b4b9);
+    vertical-align: 14px;
+}
+
+.jk-about-hero-caption {
+    margin-top: 6px;
+    font-size: 13.5px;
+    color: var(--jk-ink-2, #6e6e73);
+}
+
+/* The wall painted its own opaque paper on top of the canvas gradient. */
+html[data-jk-native='true'] .bravais-root .absolute.inset-0,
+html[data-jk-native='true'] .lattice-root .absolute.inset-0 {
+    background: transparent !important;
+}
+
+/* The wall's base layer is a hand-off veil that stays opaque; give it the canvas
+   atmosphere instead of flat paper so the top mist and the amber bloom survive. */
+html[data-jk-native='true'] .bravais-handoff-veil {
+    background-color: var(--jk-canvas) !important;
+    background-image:
+        radial-gradient(360px 280px at 92% 48px, color-mix(in srgb, var(--jk-glow) 42%, transparent), transparent 72%),
+        linear-gradient(180deg, color-mix(in srgb, var(--jk-mist) 78%, transparent) 0%, transparent 46%) !important;
+}
