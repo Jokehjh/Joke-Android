@@ -8992,6 +8992,8 @@ export default {
     "version": "版本",
     "buildType": "构建类型",
     "buildTypeValue": "个人自建版 · 基于 Folia 二次开发",
+    "community": "交流群",
+    "communityDesc": "QQ 群号，点右侧可复制；群里可以提问和反馈问题。",
     "packageName": "包名",
     "license": "开源许可证",
     "licenseValue": "AGPL-3.0",

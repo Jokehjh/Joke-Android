@@ -1,6 +1,9 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { CopyButton, Group, Link, Row, Value, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
+import { Users } from 'lucide-react';
+import { CopyButton, CopyValue, Group, Link, Row, Value, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
+import { QQ_COMMUNITY_GROUP_NUMBER } from '../../../shared/qqCommunity';
+import { iconLabel } from './iconLabel';
 import { AboutUpdateRow } from '../../../appUpdate/AboutUpdateRow';
 
 // src/components/modal/settings/pages/AboutPage.tsx
@@ -35,6 +38,9 @@ const AboutPage: React.FC = () => {
                     </span>
                 </Row>
                 <AboutUpdateRow />
+                <Row label={iconLabel(Users, t('about.community'))} hint={t('about.communityDesc')}>
+                    <CopyValue value={QQ_COMMUNITY_GROUP_NUMBER} />
+                </Row>
                 <Row label={t('about.packageName')}>
                     <Value>{PACKAGE_NAME}</Value>
                 </Row>

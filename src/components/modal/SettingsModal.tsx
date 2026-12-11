@@ -24,7 +24,6 @@ import { SettingsKitThemeContext, settingsTokens } from './settings/kit/kitTheme
 import { kitMotionTokens, useKitReducedMotion } from './settings/kit/motion';
 import { parseNumberText } from './settings/kit/numberText';
 import { SETTINGS_PAGES, SETTINGS_PAGE_OPTIONS } from './settings/pages';
-import HelpPage from './settings/pages/HelpPage';
 import { SettingsPageContext, type CacheCategory, type SettingsPageContextValue } from './settings/pages/settingsPageContext';
 import { AiHelpPromptModal } from './AiHelpPromptModal';
 import ReleaseNotesDialog from './ReleaseNotesDialog';
@@ -68,6 +67,7 @@ const DEFAULT_OPENAI_TEMPERATURE = '0.7';
 
 interface SettingsModalProps {
     onClose: () => void;
+    /** Kept for callers that still pass it; the 帮助 page no longer exists. */
     initialTab?: 'help' | 'options';
     initialSubview?: SettingsSubviewId | null;
     initialVisualizerSection?: VisualizerSettingsSection | null;
@@ -133,7 +133,6 @@ const hasElectronBridge = () => typeof window !== 'undefined' && Boolean((window
 
 const SettingsModal: React.FC<SettingsModalProps> = ({
     onClose,
-    initialTab = 'help',
     initialSubview = null,
     initialVisualizerSection = null,
     initialAnchor = null,
@@ -288,8 +287,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     } = useVisualizerAssetStore(useShallow(selectVisualizerAssetSnapshot));
     const resolvedToggleTransparentPlayerBackground = onToggleTransparentPlayerBackground ?? onToggleTransparentPlayerBackgroundFromStore;
     const setIsSubSettingsViewOpen = useSettingsModalStore(state => state.setIsSubSettingsViewOpen);
-    // Help is a page of the same window, reached from the foot of the side list.
-    const [activeTab, setActiveTab] = useState<'help' | 'options'>(initialTab);
+    // The 帮助 page is gone: the window always shows the settings categories.
+    const activeTab = 'options' as const;
     // A bare open (no subview, no anchor) restores the last section the user entered; any named target wins.
     const [activeSettingsSection, setActiveSettingsSection] = useState<SettingsSectionId>(() => resolveInitialSettingsSection({
         initialSubview,
@@ -306,16 +305,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         setLandingTarget({ id, groupId, seq: landingSeqRef.current });
     };
     const handleSelectSettingsSection = (section: SettingsSectionId) => {
-        setActiveTab('options');
         setSearchQuery('');
         setLandingTarget(null);
         setActiveSettingsSection(section);
         writeLastSettingsSection(section, { isElectron: hasElectronBridge() });
-    };
-    const handleSelectHelp = () => {
-        setActiveTab('help');
-        setSearchQuery('');
-        setLandingTarget(null);
     };
     const handleSearchQueryChange = (query: string) => {
         setSearchQuery(query);
@@ -347,7 +340,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     const shouldCloseModalOnSubviewBack = initialSubview !== null;
 
     useEffect(() => {
-        setActiveTab(initialTab);
         setShowVisPlayground(initialSubview === 'visualizer');
         setShowThemePark(initialSubview === 'themePark');
         setShowSceneWindow(initialSubview === 'scene');
@@ -367,7 +359,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             setActiveSettingsSection(prev => prev || 'appearance');
         }
         // requestSeq: a repeated request for the same subview is applied again (see useSettingsModalStore).
-    }, [initialSubview, initialTab, requestSeq]);
+    }, [initialSubview, requestSeq]);
 
     // A request for one place in the settings: show the page settingsAnchorModel puts it on, then
     // land on it. Each request has its own seq, so naming the same place again lands again.
@@ -379,7 +371,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         if (section) {
             setActiveSettingsSection(section);
         }
-        setActiveTab('options');
         setSearchQuery('');
         // A request may name one row of the section; the section is where it lands while that row is not drawn.
         landOn(initialAnchor.rowId ?? initialAnchor.id, initialAnchor.id);
@@ -1268,7 +1259,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             transition={shellTransition}
             data-folia-keyboard-window="true"
             data-folia-settings-overlay="true"
-            data-ponder-page-scope={activeTab === 'help' ? 'help-page' : 'settings-page'}
+            data-ponder-page-scope="settings-page"
             className="fixed inset-0 z-[160] flex items-center justify-center px-4 py-8 sm:px-5 sm:py-12"
             style={{ backgroundColor: overlayBackground }}
             onMouseDown={handleOverlayMouseDown}
@@ -1291,9 +1282,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     {isWideSettingsLayout ? (
                         <SettingsSideList
                             groups={settingsNavGroups}
-                            activeId={isSearching ? null : activeTab === 'help' ? 'help' : activeSettingsSection}
+                            activeId={isSearching ? null : activeSettingsSection}
                             onSelectSection={handleSelectSettingsSection}
-                            onSelectHelp={handleSelectHelp}
                             query={searchQuery}
                             onQueryChange={handleSearchQueryChange}
                             onSubmitQuery={() => {
@@ -1303,9 +1293,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     ) : (
                         <SettingsCompactNav
                             groups={settingsNavGroups}
-                            activeId={isSearching ? null : activeTab === 'help' ? 'help' : activeSettingsSection}
+                            activeId={isSearching ? null : activeSettingsSection}
                             onSelectSection={handleSelectSettingsSection}
-                            onSelectHelp={handleSelectHelp}
                             query={searchQuery}
                             onQueryChange={handleSearchQueryChange}
                             onSubmitQuery={() => {
@@ -1320,7 +1309,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                         <PageHeader
                             title={isSearching
                                 ? t('options.settingsSearchTitle')
-                                : activeTab === 'help' ? t('help.title') : activeSettingsNavItem?.label ?? ''}
+                                : activeSettingsNavItem?.label ?? ''}
                             contents={settingsAnchors}
                             activeId={activeAnchorId}
                             onSelect={landOnGroup}
@@ -1338,16 +1327,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                         >
                             {isSearching ? (
                                 <SettingsSearchResults hits={searchHits} onSelect={handleSelectSearchHit} />
-                            ) : activeTab === 'help' ? (
-                                <SettingsPageContext.Provider value={pageContext}>
-                                    <div className="st-page-in">
-                                        <HelpPage
-                                            onOpenReleaseNotes={() => setShowReleaseNotes(true)}
-                                            onOpenAiHelp={() => setShowAiHelpPrompt(true)}
-                                            onProjectLabelClick={handleAuthorLabelClick}
-                                        />
-                                    </div>
-                                </SettingsPageContext.Provider>
                             ) : ActivePage ? (
                                 <SettingsAnchorProvider store={settingsAnchorStore} section={activeSettingsSection}>
                                     <SettingsPageContext.Provider value={pageContext}>

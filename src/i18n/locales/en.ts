@@ -8994,6 +8994,8 @@ export default {
     "version": "Version",
     "buildType": "Build",
     "buildTypeValue": "Personal build, based on Folia",
+    "community": "Community",
+    "communityDesc": "QQ group number, copy it on the right; questions and reports are welcome there.",
     "packageName": "Package",
     "license": "Licence",
     "licenseValue": "AGPL-3.0",

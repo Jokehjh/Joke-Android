@@ -44,6 +44,8 @@ interface SectionSpec {
     labelKey: string;
     /** Sections that only exist on the desktop build. */
     electronOnly?: boolean;
+    /** Sections left out of the Android shell's settings. */
+    androidHidden?: boolean;
 }
 
 interface GroupSpec {
@@ -79,7 +81,8 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
         labelKey: 'options.settingsGroupApp',
         sections: [
             { id: 'general', icon: SlidersHorizontal, labelKey: 'options.settingsPageGeneral' },
-            { id: 'interaction', icon: Keyboard, labelKey: 'options.settingsPageInteraction' },
+            // 快捷操作页只剩桌面端的全局快捷键，安卓壳里整页为空，所以这一项不出现。
+            { id: 'interaction', icon: Keyboard, labelKey: 'options.settingsPageInteraction', androidHidden: true },
             { id: 'integration', icon: Link2, labelKey: 'options.settingsPageIntegration' },
             // 所有 AI 功能共用的接口与密钥：主题生成以及之后用到 AI 的地方都读这一份。
             // 网页版没有用户侧的密钥（部署自己配），所以只在桌面端出现。
@@ -96,7 +99,8 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
         sections: [
             // The loader only exists in the desktop main process; on web there is nothing to switch on.
             { id: 'mods', icon: Boxes, labelKey: 'options.settingsPageMods', electronOnly: true },
-            { id: 'developer', icon: Terminal, labelKey: 'options.settingsPageDeveloper' },
+            // 安卓壳里只剩桌面的内存监视一行，所以这一项只在桌面端出现。
+            { id: 'developer', icon: Terminal, labelKey: 'options.settingsPageDeveloper', androidHidden: true },
             { id: 'about', icon: Info, labelKey: 'options.settingsPageAbout' },
         ],
     },
@@ -112,9 +116,10 @@ export const buildSettingsNavGroups = (t: Translate, options: { isElectron: bool
             label: t(group.labelKey),
             items: group.sections
                 // mods 与 AI 服务在安卓壳里也有（同一个 bundle，能力探测决定）：安卓用直连密钥，桌面走主进程。
-                .filter(section => !section.electronOnly
-                    || options.isElectron
-                    || ((section.id === 'mods' || section.id === 'ai') && IS_ANDROID_WEBVIEW))
+                .filter(section => (!section.androidHidden || !IS_ANDROID_WEBVIEW)
+                    && (!section.electronOnly
+                        || options.isElectron
+                        || ((section.id === 'mods' || section.id === 'ai') && IS_ANDROID_WEBVIEW)))
                 .map(section => ({
                     id: section.id,
                     icon: section.icon,

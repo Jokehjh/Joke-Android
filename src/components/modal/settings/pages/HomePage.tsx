@@ -13,10 +13,9 @@ import { isGridLibraryActive, useIsGridLibraryActive } from '../../../../library
 import { hasLibrarySuiteChoice } from '../../../../library/registry';
 import { useGridViewSettingsStore } from '../../../../stores/useGridViewSettingsStore';
 import { useHomeLayoutSettingsStore } from '../../../../stores/useHomeLayoutSettingsStore';
-import { SCRATCHPAD_HANDLE_STYLE_LABEL_KEYS, SCRATCHPAD_HANDLE_STYLES, useScratchpadSettingsStore } from '../../../../stores/useScratchpadSettingsStore';
 import { Button, Chips, Group, PictureChoice, Reveal, Row, Segmented, Slider, Toggle, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
 import { BRAVAIS_WALL_OPTIONS, BravaisWallGroup } from './BravaisWallGroup';
-import { GridCardsPreview, HomeCardStylePicture, ScratchpadHandleStylePicture } from './pictures';
+import { GridCardsPreview, HomeCardStylePicture } from './pictures';
 
 // src/components/modal/settings/pages/HomePage.tsx
 // The 主页与歌单 page: which library UI the home screen, collections and artists are browsed in
@@ -33,7 +32,6 @@ const SUITE: SettingsGroupDef = { id: 'librarySuite', titleKey: 'options.library
 const HOME: SettingsGroupDef = { id: 'homeScreen', titleKey: 'options.settingsHeadingHome' };
 const GRID: SettingsGroupDef = { id: 'gridViewCardSettings', titleKey: 'options.gridViewCardSettings', available: isGridLibraryActive };
 const GRID_ONLY = { available: isGridLibraryActive };
-const SCRATCHPAD: SettingsGroupDef = { id: 'scratchpadSettings', titleKey: 'options.scratchpadSettings' };
 
 const O = {
     suite: option(SUITE, 'librarySuiteChoice', 'options.librarySuite'),
@@ -51,9 +49,6 @@ const O = {
     squareCard: option(GRID, 'gridViewSquareCard', 'options.gridViewSquareCard'),
     minCardScale: option(GRID, 'gridViewMinCardScale', 'options.gridViewMinCardScale'),
     minCardOpacity: option(GRID, 'gridViewMinCardOpacity', 'options.gridViewMinCardOpacity'),
-    scratchpadShowHandle: option(SCRATCHPAD, 'scratchpadShowHandle', 'options.scratchpadShowHandle'),
-    scratchpadHandlePosition: option(SCRATCHPAD, 'scratchpadHandlePosition', 'options.scratchpadHandlePosition'),
-    scratchpadHandleStyle: option(SCRATCHPAD, 'scratchpadHandleStyle', 'options.scratchpadHandleStyle'),
 };
 
 export const OPTIONS: SettingsOptionDef[] = [...Object.values(O), ...BRAVAIS_WALL_OPTIONS];
@@ -92,14 +87,6 @@ const HomePage: React.FC = () => {
         setMinCardScale: state.handleSetGridViewMinCardScale,
         setMinCardOpacity: state.handleSetGridViewMinCardOpacity,
         resetFalloff: state.resetGridViewCardFalloff,
-    })));
-    const scratchpad = useScratchpadSettingsStore(useShallow(state => ({
-        showHandle: state.showHandle,
-        handlePosition: state.handlePosition,
-        handleStyle: state.handleStyle,
-        setShowHandle: state.setShowHandle,
-        setHandlePosition: state.setHandlePosition,
-        setHandleStyle: state.setHandleStyle,
     })));
     // The capsule has an explore tab only where the platform in use has an explore page.
     const isDefaultFalloff = grid.minCardScale === HEX_CARD_MIN_SCALE_DEFAULT && grid.minCardOpacity === HEX_CARD_MIN_OPACITY_DEFAULT;
@@ -211,35 +198,6 @@ const HomePage: React.FC = () => {
                 </Group>
             )}
 
-            <Group def={SCRATCHPAD}>
-                <Row option={O.scratchpadShowHandle} note={t('options.scratchpadShowHandleDesc')}>
-                    <Toggle checked={scratchpad.showHandle} onChange={scratchpad.setShowHandle} />
-                </Row>
-                {/* The height and the look only mean anything while the tab is drawn. */}
-                <Reveal when={scratchpad.showHandle}>
-                    <Row sub option={O.scratchpadHandleStyle} note={t('options.scratchpadHandleStyleDesc')}>
-                        <PictureChoice
-                            value={scratchpad.handleStyle}
-                            options={SCRATCHPAD_HANDLE_STYLES.map(style => ({
-                                value: style,
-                                label: t(SCRATCHPAD_HANDLE_STYLE_LABEL_KEYS[style]),
-                                picture: <ScratchpadHandleStylePicture handleStyle={style} />,
-                            }))}
-                            onChange={scratchpad.setHandleStyle}
-                        />
-                    </Row>
-                    <Row sub option={O.scratchpadHandlePosition} note={t('options.scratchpadHandlePositionDesc')}>
-                        <Slider
-                            value={scratchpad.handlePosition}
-                            min={0}
-                            max={1}
-                            step={0.01}
-                            onChange={scratchpad.setHandlePosition}
-                            format={percent}
-                        />
-                    </Row>
-                </Reveal>
-            </Group>
         </>
     );
 };

@@ -1,5 +1,5 @@
 import React from 'react';
-import { CircleHelp, type LucideIcon } from 'lucide-react';
+import { type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SettingsSearchField from './SettingsSearchField';
 import type { SettingsNavGroup, SettingsSectionId } from './settingsNavModel';
@@ -11,10 +11,9 @@ import type { SettingsNavGroup, SettingsSectionId } from './settingsNavModel';
 
 type SettingsSideListProps = {
     groups: SettingsNavGroup[];
-    /** The category on screen, 'help', or null while search results are shown. */
-    activeId: SettingsSectionId | 'help' | null;
+    /** The category on screen, or null while search results are shown. */
+    activeId: SettingsSectionId | null;
     onSelectSection: (sectionId: SettingsSectionId) => void;
-    onSelectHelp: () => void;
     query: string;
     onQueryChange: (query: string) => void;
     /** Enter in the search field. */
@@ -27,7 +26,6 @@ export const SettingsSideList: React.FC<SettingsSideListProps> = ({
     groups,
     activeId,
     onSelectSection,
-    onSelectHelp,
     query,
     onQueryChange,
     onSubmitQuery,
@@ -35,7 +33,7 @@ export const SettingsSideList: React.FC<SettingsSideListProps> = ({
 }) => {
     const { t } = useTranslation();
 
-    const renderItem = (id: SettingsSectionId | 'help', Icon: LucideIcon, label: string, onSelect: () => void) => {
+    const renderItem = (id: SettingsSectionId, Icon: LucideIcon, label: string, onSelect: () => void) => {
         const isActive = activeId === id;
         return (
             <button
@@ -70,9 +68,6 @@ export const SettingsSideList: React.FC<SettingsSideListProps> = ({
                         {group.items.map(section => renderItem(section.id, section.icon, section.label, () => onSelectSection(section.id)))}
                     </div>
                 ))}
-                <div className="mt-auto block pt-3">
-                    {renderItem('help', CircleHelp, t('help.title'), onSelectHelp)}
-                </div>
             </nav>
         </aside>
     );
