@@ -13,6 +13,7 @@
 - 本仓库保留了上游全部提交历史（上游历史共 4,600 余次提交），GitHub 提交作者面板可查到 64 位作者；源文件版权头与文档中保留其署名。
 - 原作者与贡献者名单见 [CONTRIBUTORS.md](CONTRIBUTORS.md) 的 83 项 all-contributors 记录（含 issue、文档、设计、测试等非代码贡献），与面板的 64 位代码作者口径不同，两者不矛盾。
 - 本仓库的改动部分版权归 Jokehjh，同样以 AGPL-3.0 授权。
+- 关于上游标识的说明：仓库内仍保留 Folia 的版权头、`LICENSE`、`CONTRIBUTORS.md`、`src/**` 内的原始署名与部分上游文档，这些**仅用于署名与来源追溯**。所有用户可见的产物——应用名、应用图标、包名 `io.github.jokehjh.joke`、PWA favicon（`public/icon.svg`）、`metadata.json` 与 `package.json` 的 `productName`——都已是 Joke，与上游不同；仓库中不保留任何会随 Android 构建产物一起分发的 Folia 图标或名称（原 `assets/folia-icon.png` 已删除）。
 
 ## Joke 相对 Folia for Android 的改动
 
