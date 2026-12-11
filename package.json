@@ -8,7 +8,7 @@
     "email": "chthollyphile@users.noreply.github.com"
   },
   "private": true,
-  "version": "0.2.20",
+  "version": "0.2.22",
   "license": "AGPL-3.0",
   "type": "module",
   "main": "electron/main.cjs",

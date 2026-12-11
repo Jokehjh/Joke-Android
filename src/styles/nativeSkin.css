@@ -848,3 +848,49 @@ html[data-jk-native='true'] [role='dialog'] h2 {
     letter-spacing: -0.01em;
     color: var(--t-ink);
 }
+
+/* --- 深色下的「选中」与「说明」：不许白底白字，也不许 42% 透明度的字 ---------- */
+html[data-jk-native='true'] [data-folia-settings-panel],
+html[data-jk-native='true'] .st-window {
+    --st-t1: var(--t-ink) !important;
+    --st-t2: var(--t-secondary) !important;
+    --st-t3: color-mix(in srgb, var(--t-secondary) 82%, var(--t-ink)) !important;
+    --st-win: var(--t-paper) !important;
+    --st-card: var(--t-surface) !important;
+    --st-line: var(--t-hairline-soft) !important;
+    --st-line2: var(--t-hairline) !important;
+}
+
+html[data-jk-native='true'][data-native-surface='light'] [data-folia-settings-panel],
+html[data-jk-native='true'][data-native-surface='light'] .st-window {
+    --st-raise: #ffffff !important;
+    --st-fill: #efede7 !important;
+    --st-fill2: #e7e4dc !important;
+}
+
+/* 深色：选中的胶囊是比轨道亮一档的灰，字是墨白——原来的硬编码白底会把白字吃掉。 */
+html[data-jk-native='true'][data-native-surface='dark'] [data-folia-settings-panel],
+html[data-jk-native='true'][data-native-surface='dark'] .st-window {
+    --st-raise: #3d3b45 !important;
+    --st-fill: #24232b !important;
+    --st-fill2: #2e2d36 !important;
+    --st-track: #34323c !important;
+}
+
+html[data-jk-native='true'] .st-window [data-st-segmented] [class*='bg-[var(--st-raise)]'] {
+    background: var(--st-raise) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t-ink) 8%, transparent) !important;
+}
+
+html[data-jk-native='true'] .st-window [data-st-segmented] button[aria-pressed='true'] {
+    color: var(--t-ink) !important;
+}
+
+html[data-jk-native='true'] .st-window [data-st-segmented] button[aria-pressed='false'] {
+    color: var(--t-secondary) !important;
+}
+
+/* 开关：关着时的轨道别再压到看不见。 */
+html[data-jk-native='true'][data-native-surface='dark'] .st-window button[role='switch'][aria-checked='false'] {
+    background: #3a3944 !important;
+}

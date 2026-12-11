@@ -21,6 +21,10 @@ export type UpdateManifest = {
     apk: string;
     /** 字节数，用来在下载前说清楚有多大。 */
     size: number;
+    /** 备用下载地址（镜像），主地址慢或失败时按顺序换。 */
+    mirrors?: string[];
+    /** 安装包的 SHA-256，下完在原生侧核对，防止镜像被换包。 */
+    sha256?: string;
     /** 这一版改了什么，一条一行。 */
     notes?: string[];
     /** 发版时间，ISO 字符串，只用于展示。 */
@@ -51,7 +55,7 @@ type ApkUpdaterApi = {
 
 /** 本应用自带的原生更新插件（见 android/.../JokeUpdaterPlugin.java）。 */
 type JokeUpdaterApi = {
-    download: (options: { url: string; fileName?: string }) => Promise<{ path: string; size?: number; versionCode?: number }>;
+    download: (options: { url: string; urls?: string[]; fileName?: string; lanes?: number; sha256?: string }) => Promise<{ path: string; size?: number; versionCode?: number; source?: string }>;
     install: (options?: { path?: string }) => Promise<void>;
     canInstall: () => Promise<{ granted?: boolean }>;
     openInstallSettings: () => Promise<void>;
@@ -174,7 +178,14 @@ export const downloadUpdate = async (
                 if (Number.isFinite(value)) onProgress(Math.min(1, Math.max(0, value)));
             });
             const fileName = manifest.apk.split('/').pop() || 'joke-update.apk';
-            const result = await native.download({ url: manifest.apk, fileName });
+            // 4 条连接并行取段 + 按测速换源：单个连接在 GitHub Pages 上常常只有一两百 KB/s。
+            const result = await native.download({
+                url: manifest.apk,
+                urls: manifest.mirrors,
+                fileName,
+                lanes: 4,
+                sha256: manifest.sha256,
+            });
             downloadedApkPath = result?.path || '';
             onProgress(1);
             return { ok: true };
