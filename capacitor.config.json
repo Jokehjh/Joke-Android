@@ -15,14 +15,14 @@
   "plugins": {
     "SplashScreen": {
       "launchAutoHide": true,
-      "launchShowDuration": 200,
-      "backgroundColor": "#09090b",
+      "launchShowDuration": 0,
+      "backgroundColor": "#FAF8F3",
       "showSpinner": false
     },
     "StatusBar": {
       "overlaysWebView": true,
-      "style": "LIGHT",
-      "backgroundColor": "#09090b"
+      "style": "DARK",
+      "backgroundColor": "#00000000"
     }
   }
 }

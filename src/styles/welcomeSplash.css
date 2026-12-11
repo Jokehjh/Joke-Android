@@ -12,12 +12,21 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background-color: #f6f6f4;
+    /* 纸与墨都取自 tokens.css，浅深各一套；开屏是同一种语气的第一屏。 */
+    --wk-paper: var(--t-paper, #faf8f3);
+    --wk-ink: var(--t-ink, #1f1e1b);
+    --wk-ink-2: var(--t-secondary, #6b675f);
+    --wk-ink-3: var(--t-tertiary, #837e74);
+    --wk-accent: var(--t-accent, #c0623f);
+    --wk-on-accent: var(--t-on-accent, #fffdf8);
+    --wk-wash: var(--t-halo-ice, #dce8f5);
+    --wk-bloom: var(--t-glow, #f0c9a8);
+    background-color: var(--wk-paper);
     background-image:
-        radial-gradient(300px 240px at 88% 64px, rgba(242, 201, 122, 0.46) 0%, rgba(242, 201, 122, 0) 72%),
-        linear-gradient(180deg, #dce5eb 0%, rgba(220, 229, 235, 0) 46%),
-        linear-gradient(180deg, #f6f6f4 0%, #f6f6f4 100%);
-    color: #111113;
+        radial-gradient(300px 240px at 88% 64px, color-mix(in srgb, var(--wk-bloom) 46%, transparent) 0%, transparent 72%),
+        linear-gradient(180deg, color-mix(in srgb, var(--wk-wash) 86%, transparent) 0%, transparent 46%),
+        linear-gradient(180deg, var(--wk-paper) 0%, var(--wk-paper) 100%);
+    color: var(--wk-ink);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
     overscroll-behavior: contain;
     touch-action: manipulation;
@@ -120,7 +129,7 @@
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.1;
-    color: #111113;
+    color: var(--wk-ink);
     opacity: 0;
     animation: jk-welcome-rise 560ms cubic-bezier(0.22, 0.9, 0.28, 1) 560ms forwards;
 }
@@ -131,7 +140,7 @@
     text-align: center;
     font-size: 14px;
     line-height: 1.6;
-    color: #6e6e73;
+    color: var(--wk-ink-2);
     opacity: 0;
     animation: jk-welcome-rise 560ms cubic-bezier(0.22, 0.9, 0.28, 1) 680ms forwards;
 }
@@ -158,8 +167,8 @@
     height: 50px;
     border: 0;
     border-radius: 999px;
-    background: #f2c97a;
-    color: #111113;
+    background: var(--wk-accent);
+    color: var(--wk-on-accent);
     font-size: 17px;
     font-weight: 600;
     letter-spacing: 0;
@@ -195,7 +204,7 @@
 }
 
 .jk-welcome-cta:focus-visible {
-    outline: 2px solid rgba(180, 121, 31, 0.8);
+    outline: 2px solid color-mix(in srgb, var(--wk-accent) 70%, transparent);
     outline-offset: 3px;
 }
 
@@ -208,7 +217,7 @@
     margin: 0;
     font-size: 12px;
     letter-spacing: 0.02em;
-    color: rgba(110, 110, 115, 0.66);
+    color: var(--wk-ink-3);
     font-variant-numeric: tabular-nums;
 }
 
@@ -278,7 +287,7 @@
     margin-left: -70vmax;
     margin-top: -70vmax;
     border-radius: 50%;
-    background: radial-gradient(circle at 50% 50%, #fbe7be 0%, #f2c97a 46%, #e2ab55 100%);
+    background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--wk-accent) 20%, var(--wk-paper)) 0%, color-mix(in srgb, var(--wk-accent) 78%, var(--wk-paper)) 46%, var(--wk-accent) 100%);
     box-shadow:
         0 0 90px rgba(242, 201, 122, 0.6),
         inset 0 0 0 8px rgba(255, 255, 255, 0.24);
@@ -384,4 +393,16 @@
         animation: none;
         opacity: 1;
     }
+}
+
+/* 深色下同一屏：近黑的纸、余烬色的按钮，字仍是墨白，不打光也不压暗。 */
+html[data-native-surface='dark'] .jk-welcome {
+    --wk-paper: var(--t-paper, #141319);
+    --wk-ink: var(--t-ink, #f2eee6);
+    --wk-ink-2: var(--t-secondary, #a8a29a);
+    --wk-ink-3: var(--t-tertiary, #827c73);
+    --wk-accent: var(--t-accent, #e9a07c);
+    --wk-on-accent: var(--t-on-accent, #1a1614);
+    --wk-wash: var(--t-halo-ice, #1c2733);
+    --wk-bloom: var(--t-glow, #f0c4a6);
 }

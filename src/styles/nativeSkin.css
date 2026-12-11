@@ -568,3 +568,283 @@ html[data-jk-native='true'] .bravais-handoff-veil {
         radial-gradient(360px 280px at 92% 48px, color-mix(in srgb, var(--jk-glow) 42%, transparent), transparent 72%),
         linear-gradient(180deg, color-mix(in srgb, var(--jk-mist) 78%, transparent) 0%, transparent 46%) !important;
 }
+
+/* ------------------------------------------------------- type & surfaces */
+
+/* Ivory Tide: serif display for hero figures, sans for everything functional. */
+html[data-jk-native='true'] .jk-about-hero-figure {
+    font-family: var(--t-font-display);
+    font-size: var(--t-size-hero);
+    font-weight: 600;
+    letter-spacing: var(--t-tracking-display);
+}
+
+html[data-jk-native='true'] .jk-about-hero-eyebrow {
+    font-family: var(--t-font-sans);
+    font-size: var(--t-size-micro);
+    letter-spacing: var(--t-tracking-label);
+    text-transform: uppercase;
+    color: var(--t-tertiary);
+}
+
+html[data-jk-native='true'] .jk-about-hero-caption {
+    font-family: var(--t-font-sans);
+    font-size: var(--t-size-body);
+    color: var(--t-secondary);
+}
+
+/* Fog Stack: pages sit on the paper with one soft frost sheet, not a hard white box. */
+html[data-jk-native='true'] .st-window,
+html[data-jk-native='true'] [data-folia-settings-panel],
+html[data-jk-native='true'] [data-testid='unified-panel-surface'] {
+    background: var(--t-surface-frost) !important;
+    border: 1px solid var(--t-rim) !important;
+    box-shadow: var(--t-shadow) !important;
+}
+
+/* Porcelain Deck: hairline only where it separates content, softer than before. */
+html[data-jk-native='true'] .st-row::before {
+    background: var(--t-hairline) !important;
+}
+
+/* Section labels read as small caps, never bold shouting. */
+html[data-jk-native='true'] [data-folia-settings-panel] h2 {
+    font-size: var(--t-size-meta) !important;
+    font-weight: 500 !important;
+    letter-spacing: var(--t-tracking-label) !important;
+    text-transform: uppercase;
+    color: var(--t-tertiary) !important;
+}
+
+/* Ivory Tide ground: one warm paper, a soft ice wash at the top and a sand tide at
+   the bottom, plus a single blush bloom. Everything else sits on top of it. */
+html[data-jk-native='true'] [data-folia-app-shell='true'] {
+    background-image:
+        radial-gradient(560px 420px at 88% -80px, color-mix(in srgb, var(--t-halo-blush) 70%, transparent), transparent 72%),
+        radial-gradient(420px 360px at 4% 8%, color-mix(in srgb, var(--t-halo-ice) 55%, transparent), transparent 70%),
+        linear-gradient(180deg, var(--t-wash-top) 0%, transparent 42%, transparent 68%, var(--t-wash-bottom) 100%) !important;
+}
+
+/* ==================================================================
+   FUSION PASS (2026-12-11)
+   Ivory Tide 的纸与衬线标题 + Iris 的淡色晕 + Porcelain 的赤陶与 chip +
+   Fog Stack 的磨砂 + Hertz 的深色播放面。只动排版与表面，不动墙的引擎：
+   墙仍是同一张画布，只是换了一口纸的质感，空态从「一块玻璃板」改成
+   一页排过版的纸。
+   ================================================================== */
+
+html[data-jk-native='true'] {
+    --t-spring: cubic-bezier(0.22, 1.12, 0.28, 1);
+    --t-spring-soft: cubic-bezier(0.24, 0.82, 0.24, 1);
+    --t-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.035'/></svg>");
+}
+
+/* 铁律：界面里的字既不打光，也不压暗。清掉所有遗留的投影与渐变字。 */
+html[data-jk-native='true'] [data-folia-app-shell] :where(h1, h2, h3, h4, h5, h6, p, span, a, li, label, button, div) {
+    text-shadow: none !important;
+}
+
+html[data-jk-native='true'] [data-folia-app-shell] :where(h1, h2, h3) {
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+/* --- 墙 = 象牙纸：顶上一点冰、右上一片薄腮红、底上一线潮 ------------------- */
+html[data-jk-native='true'] .bravais-root {
+    background:
+        radial-gradient(120% 70% at 88% 4%, color-mix(in srgb, var(--t-halo-blush) 70%, transparent), transparent 62%),
+        radial-gradient(90% 60% at 6% 0%, color-mix(in srgb, var(--t-halo-ice) 62%, transparent), transparent 58%),
+        linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--t-halo-lilac) 46%, transparent) 88%, transparent 100%),
+        var(--t-paper) !important;
+}
+
+html[data-jk-native='true'] .bravais-root::after {
+    opacity: 0.5 !important;
+    background-image: var(--t-grain);
+    background-repeat: repeat;
+}
+
+/* --- 空态：一页排好版的纸，而不是一块浮起来的玻璃 ------------------------ */
+html[data-jk-native='true'] .bravais-wall-hint {
+    padding: 76px 26px 150px;
+    align-items: center;
+}
+
+html[data-jk-native='true'] .bravais-wall-hint-text {
+    max-width: 21em;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    text-align: left;
+}
+
+/* 眉头：Porcelain 的小字距 + 一道赤陶短线（装饰，读屏不读）。 */
+html[data-jk-native='true'] .bravais-wall-hint-text::before {
+    content: "JOKE · LIBRARY";
+    display: block;
+    margin-bottom: 14px;
+    padding-left: 22px;
+    font-family: var(--t-font-sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    line-height: 1;
+    color: var(--t-tertiary);
+    background: linear-gradient(90deg, var(--t-accent) 0 12px, transparent 12px) left 50% / 12px 1px no-repeat;
+}
+
+html[data-jk-native='true'] .bravais-wall-hint-title {
+    font-family: var(--t-font-display) !important;
+    font-size: 29px !important;
+    font-weight: 500 !important;
+    line-height: 1.24 !important;
+    letter-spacing: -0.015em !important;
+    color: var(--t-ink) !important;
+    text-wrap: balance;
+}
+
+html[data-jk-native='true'] .bravais-wall-hint-body {
+    margin: 14px 0 0 !important;
+    padding-top: 14px;
+    border-top: 1px solid var(--t-hairline);
+    max-width: 30em !important;
+    font-size: 14px !important;
+    line-height: 1.68 !important;
+    letter-spacing: 0.002em;
+    color: var(--t-secondary) !important;
+    text-wrap: pretty;
+}
+
+/* --- 工具条：一条磨砂胶囊，不再是散落的圆片 ----------------------------- */
+html[data-jk-native='true'] [data-bravais-seam-axis='y'] .bravais-seam-home-tools,
+html[data-jk-native='true'] [data-bravais-seam-axis='y'] [data-bravais-tools] {
+    gap: 8px !important;
+}
+
+html[data-jk-native='true'] .bravais-seam-icon,
+html[data-jk-native='true'] .bravais-seam-back {
+    transition:
+        scale 380ms var(--t-spring),
+        background-color 200ms ease,
+        color 200ms ease,
+        box-shadow 240ms ease;
+}
+
+html[data-jk-native='true'] .bravais-seam-icon:active,
+html[data-jk-native='true'] .bravais-seam-back:active {
+    scale: 0.9;
+    transition-duration: 90ms;
+}
+
+/* --- 全局按压：Q 弹，且不抢组件自己的 transform（用独立的 scale 属性） --- */
+html[data-jk-native='true'] [data-folia-app-shell] button:not(:disabled),
+html[data-jk-native='true'] [data-folia-app-shell] [data-st-btn],
+html[data-jk-native='true'] [data-folia-app-shell] [data-native-list-row] {
+    transition:
+        scale 420ms var(--t-spring),
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 240ms ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html[data-jk-native='true'] [data-folia-app-shell] button:not(:disabled):active,
+html[data-jk-native='true'] [data-folia-app-shell] [data-st-btn]:active {
+    scale: 0.955;
+    transition-duration: 80ms;
+}
+
+html[data-jk-native='true'] [data-folia-app-shell] [data-native-list-row]:active {
+    scale: 0.985;
+    transition-duration: 90ms;
+    background: color-mix(in srgb, var(--t-ink) 6%, transparent) !important;
+}
+
+/* 用键盘 / 读屏聚焦时给一圈赤陶细环，触摸时不出现。 */
+html[data-jk-native='true'] [data-folia-app-shell] button:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--t-accent) 55%, transparent);
+    outline-offset: 2px;
+}
+
+/* --- 弹层进场：轻微过冲，像纸被放下 -------------------------------- */
+@keyframes jk-sheet-in {
+    from { opacity: 0; scale: 0.965; translate: 0 10px; }
+    to { opacity: 1; scale: 1; translate: 0 0; }
+}
+
+html[data-jk-native='true'] [role='dialog'] > *,
+html[data-jk-native='true'] [data-folia-settings-panel] {
+    animation: jk-sheet-in 420ms var(--t-spring) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-jk-native='true'] [role='dialog'] > *,
+    html[data-jk-native='true'] [data-folia-settings-panel] {
+        animation: none !important;
+    }
+    html[data-jk-native='true'] [data-folia-app-shell] button:active {
+        scale: 1;
+    }
+}
+
+/* --- 设置 / 弹层：纸要做到能读，墙上的字不许透上来 ---------------------- */
+html[data-jk-native='true'] .st-window,
+html[data-jk-native='true'] [data-folia-settings-panel],
+html[data-jk-native='true'] [data-testid='unified-panel-surface'],
+html[data-jk-native='true'] .theme-glass-panel {
+    background: color-mix(in srgb, var(--t-paper) 97%, var(--t-surface)) !important;
+    backdrop-filter: blur(30px) saturate(1.1) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(1.1) !important;
+}
+
+html[data-jk-native='true'] [data-folia-settings-panel] .st-row + .st-row,
+html[data-jk-native='true'] .st-window .st-row + .st-row {
+    border-top: 1px solid var(--t-hairline-soft) !important;
+}
+
+/* 设置里的说明文字：一律副文色，不靠透明度做层级。 */
+html[data-jk-native='true'] [data-folia-settings-panel] .text-zinc-500,
+html[data-jk-native='true'] [data-folia-settings-panel] .text-zinc-400,
+html[data-jk-native='true'] [data-folia-settings-panel] [class*='text-white/'],
+html[data-jk-native='true'] [data-folia-settings-panel] [class*='opacity-50'],
+html[data-jk-native='true'] [data-folia-settings-panel] [class*='opacity-60'] {
+    color: var(--t-secondary) !important;
+    opacity: 1 !important;
+}
+
+/* --- 首页窄缝（手机上的工具行）：当成一张从底边抽出来的纸 ---------------- */
+html[data-jk-native='true'] .bravais-seam-home-row {
+    background: linear-gradient(180deg,
+        color-mix(in srgb, var(--t-paper) 92%, var(--t-surface)) 0%,
+        var(--t-paper) 42%,
+        color-mix(in srgb, var(--t-paper) 94%, var(--t-halo-blush)) 100%) !important;
+    border-top: 1px solid var(--t-hairline) !important;
+    border-radius: 26px 26px 0 0 !important;
+    box-shadow: 0 -14px 36px rgba(31, 30, 27, 0.05) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+html[data-jk-native='true'][data-native-surface='dark'] .bravais-seam-home-row {
+    box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* 工具行下面那片留白收一点，字就不会悬在中间。 */
+html[data-jk-native='true'] .bravais-wall-hint {
+    padding-bottom: 96px;
+}
+
+/* --- 弹窗卡片：白纸 + 赤陶描边，标题用衬线 ------------------------------ */
+html[data-jk-native='true'] [role='dialog'] h1,
+html[data-jk-native='true'] [role='dialog'] h2 {
+    font-family: var(--t-font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--t-ink);
+}

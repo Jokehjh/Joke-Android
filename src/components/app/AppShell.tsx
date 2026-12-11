@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { isCapacitorAndroid } from '../../platform/runtime';
 import { Lock, LockOpen } from 'lucide-react';
 import type { Theme } from '../../types';
 import { SettingsKitThemeContext } from '../modal/settings/kit/kitTheme';
@@ -228,6 +229,20 @@ const AppShell: React.FC<AppShellProps> = ({
         if (!nativeTrafficLights) return;
         void window.electron?.setTrafficLightsVisible(usesCustomWindowChrome && areTitlebarControlsVisible && !isMainWindowClickThroughEnabled);
     }, [nativeTrafficLights, usesCustomWindowChrome, areTitlebarControlsVisible, isMainWindowClickThroughEnabled]);
+
+    // 状态栏图标跟随外观：浅色底用深色图标，深色底用浅色图标，避免切换主题后看不清。
+    useEffect(() => {
+        if (!isCapacitorAndroid()) return;
+        let cancelled = false;
+        void import('@capacitor/status-bar')
+            .then(async ({ StatusBar, Style }) => {
+                if (cancelled) return;
+                await StatusBar.setStyle({ style: isDaylight ? Style.Dark : Style.Light }).catch(() => undefined);
+                await StatusBar.setBackgroundColor({ color: '#00000000' }).catch(() => undefined);
+            })
+            .catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [isDaylight]);
 
     return (
         <div
