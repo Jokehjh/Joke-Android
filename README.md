@@ -16,12 +16,14 @@
 
 ## Joke 相对 Folia for Android 的改动
 
-- 包名改为 `io.github.jokehjh.joke`，启动图标与名称换成 Joke
-- 移除了整个自动更新链路（设置页更新组、更新弹窗、后台检查、更新清单解析），安装包只由本仓库自行构建分发
-- 首页底部播放条进入首页时固定为缩小态，不再自动展开挡住内容
-- 设置页在手机窄屏下改为整页式分类菜单（不再与设置内容并排叠放）
-- 首页「探索」页签可以在「设置 → 主页与歌单」里随时关掉
-- 全应用统一了一套按压反馈与进场曲线（`src/styles/motion.css`），弹层、按钮、页面切换走同一条缓动
+- （2026-12-04）包名与命名空间改为 `io.github.jokehjh.joke`（`android/app/build.gradle`、`capacitor.config.json`、`strings.xml`、关于页），启动图标与名称换成 Joke，不再使用上游 `top.izuna.*` 标识
+- （2026-12-09）自动更新改为**自建更新通道**：关于页「检查更新」读本仓库 Release 上的 `update.json`，下载完成后调起系统安装；不做「跳过此版本」与强制更新，用户始终可以选择不装
+- （2026-12-09）首页底部播放条进入首页时固定为缩小态，不再自动展开挡住内容
+- （2026-12-09）设置页在手机窄屏下改为整页式分类菜单（不再与设置内容并排叠放）
+- （2026-12-09）首页「探索」页签可以在「设置 → 主页与歌单」里随时关掉
+- （2026-12-09）全应用统一了一套按压反馈与进场曲线（`src/styles/motion.css`），弹层、按钮、页面切换走同一条缓动，并加入弹性回弹
+- （2026-12-10）新增一次性开屏页：只在首次安装与每次更新后出现，图标弹入、波纹铺满进入
+- （2026-12-11）按 Stringers「Native」规范重构移动端界面：暖白画布、玻璃面板、单一琥珀点缀（规范原文见仓库根 `DESIGN.md`）
 - 歌词样式里不再包含自制的「海报墙」样式；首页的 Bravais 磁贴墙保持 Folia 原版行为
 
 ## 自己构建
@@ -78,8 +80,18 @@ Joke 是一个以全屏沉浸式歌词播放为核心的在线音乐播放器，
 
 ## 快速下载
 
+Joke 的安装包只由本仓库构建与分发，最新版永远在 Releases：
+
 > [!TIP]
-> - **GitHub**：[Latest Release](https://github.com/whycfawa/folia-android/releases)
+> - **GitHub Releases**：[Jokehjh/Joke-Android/releases/latest](https://github.com/Jokehjh/Joke-Android/releases/latest)
+> - **官网直链**：[jokehjh.github.io/joke-lyrics](https://jokehjh.github.io/joke-lyrics/)（页面上是当前版本的 APK 与 `update.json`）
+> - **应用内更新**：已安装旧版的用户打开「设置 → 关于 → 检查更新」，会读取 [update.json](https://jokehjh.github.io/joke-lyrics/update.json) 并下载新包，下载完成后由系统安装器接管
+
+每个 Release 都同时提供 APK、`update.json` 与对应的源码版本（tag 与本仓库提交一一对应），满足 AGPL-3.0 §6 随目标代码提供对应源码的要求。
+
+### 截图
+
+仓库内的 `docs/screenshots/` 保留了官网与商店用的原始截图（PNG 无损），可直接用于 README、应用商店或宣传物料。
 
 ## 展示
 
