@@ -35,8 +35,7 @@ Folia is an online music player built around full-screen, immersive lyrics. It s
 ## Quick download
 
 > [!TIP]
-> - **Website**: [jokehjh.github.io/huanhu-site](https://jokehjh.github.io/huanhu-site/)
-> - **GitHub**: [Latest Release](https://github.com/Jokehjh/Huanhu-Android/releases/latest)
+> - **GitHub**: [Latest Release](https://github.com/whycfawa/folia-android/releases)
 
 ## Showcase
 

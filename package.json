@@ -1,6 +1,6 @@
 {
   "name": "huanhu",
-  "productName": "幻湖",
+  "productName": "Joke",
   "desktopName": "folia-major.desktop",
   "description": "Lyrics Reimagine",
   "author": {
@@ -8,7 +8,7 @@
     "email": "chthollyphile@users.noreply.github.com"
   },
   "private": true,
-  "version": "0.3.2",
+  "version": "0.3.3",
   "license": "AGPL-3.0",
   "type": "module",
   "main": "electron/main.cjs",
@@ -90,7 +90,7 @@
   "build": {
     "extends": "file:build/bundledSources.mjs",
     "appId": "io.github.jokehjh.joke",
-    "productName": "幻湖",
+    "productName": "Joke",
     "beforePack": "build/beforePack.cjs",
     "afterPack": "build/afterPack.cjs",
     "electronLanguages": [

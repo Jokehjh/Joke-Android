@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { USER_GUIDE_AUTO_OPEN_VERSION } from '../components/modal/userGuideContent';
 import { skipsStartupExperience } from '../dev/devLaunchFlags';
-import { hasOnboardingLibrarySuiteChoice } from '../library/app/librarySuiteChoice';
 import { requestPlaybackEntryViewPrompt, usePlaybackEntryViewStore } from '../stores/usePlaybackEntryViewStore';
 import { loadSourcesOnboarding, useSourcesOnboardingStore } from '../components/modal/playback-entry-view/sourcesOnboarding';
 import { useSettingsModalStore } from '../stores/useSettingsModalStore';
 import { loadLocalFolderAccessCheck, openLocalFolderAccessPrompt, useLocalFolderAccessStore } from '../components/local-folder-access/localFolderAccessCheck';
 
 // src/hooks/useStartupExperienceGate.ts
+//
+// 启动只保留三件事：本版更新说明、桌面版新配置的「用哪些平台听歌」、以及失效文件夹的重新选择。
+// 2026-12-12：启动时不再问「资料库用哪种界面」「点击播放后进入哪个视图」。这两项只放在设置里改
+// （界面设置 → 资料库界面；播放页 → 播放后进入的视图），所以启动序列里不再有它们的位置。
 
 const LAST_SEEN_RELEASE_NOTES_VERSION_STORAGE_KEY = 'folia_last_seen_guide_version';
 
-export type StartupExperienceStep = 'release-notes' | 'playback-entry-view' | 'local-folder-access' | null;
+export type StartupExperienceStep = 'release-notes' | 'sources' | 'local-folder-access' | null;
 
 type StartupExperienceState = {
     isCurrentRelease: boolean;
@@ -19,15 +22,9 @@ type StartupExperienceState = {
     hasFinishedThisRelease: boolean;
     hasSeenReleaseNotes: boolean;
     isReleaseNotesOpen: boolean;
-    hasChosenPlaybackEntryView: boolean;
-    /**
-     * The library-interface page is still owed (both suites exist and it has never been shown). Unlike everything
-     * else here it is not gated by the release: everyone is asked once (2026-10-10), whatever version they are on.
-     */
-    needsLibrarySuitePrompt: boolean;
     /**
      * The sources page is still owed (Folium 2.0 plan §5.3): the main process gave this fresh profile 'pending' and
-     * it has not been answered. Like the library-interface page it is not gated by the release.
+     * it has not been answered. Not gated by the release.
      */
     needsSourcesPrompt: boolean;
     isPlaybackEntryViewPromptOpen: boolean;
@@ -45,8 +42,6 @@ export const resolveStartupExperienceStep = ({
     hasFinishedThisRelease,
     hasSeenReleaseNotes,
     isReleaseNotesOpen,
-    hasChosenPlaybackEntryView,
-    needsLibrarySuitePrompt,
     needsSourcesPrompt,
     isPlaybackEntryViewPromptOpen,
     needsLocalFolderAccessPrompt,
@@ -55,17 +50,14 @@ export const resolveStartupExperienceStep = ({
     if (isReleaseNotesOpen || isPlaybackEntryViewPromptOpen || isLocalFolderAccessPromptOpen) {
         return null;
     }
-    // The release sequence (notes, the playback choice) only runs on the release that auto-opens it, and not
-    // again once finished. Release notes are per version; the playback choice is once per install, so having
-    // answered it must not suppress a later release's notes.
+    // The release sequence (notes) only runs on the release that auto-opens it, and not again once finished.
     const releaseDue = isCurrentRelease && !hasFinishedThisRelease;
     if (releaseDue && !hasSeenReleaseNotes) {
         return 'release-notes';
     }
-    // The library-interface page is owed once to every install, the sources page once to a fresh profile, both
-    // outside the release gate.
-    if ((releaseDue && !hasChosenPlaybackEntryView) || needsLibrarySuitePrompt || needsSourcesPrompt) {
-        return 'playback-entry-view';
+    // The sources page is owed once to a fresh desktop profile, outside the release gate.
+    if (needsSourcesPrompt) {
+        return 'sources';
     }
     return needsLocalFolderAccessPrompt ? 'local-folder-access' : null;
 };
@@ -77,16 +69,11 @@ const readLastSeenReleaseNotesVersion = (): string | null => (
 );
 
 /**
- * Runs the first-launch sequence: release notes, the choice prompt (the sources a fresh profile uses, library
- * interface, then playback destination), and last the one-time page asking again for
- * imported folders that can no longer be reached. The prompt is gated by the playback
- * choice alone, so installs that answered the older single-page prompt are not asked again.
+ * Runs the first-launch sequence: release notes, the sources page of a fresh profile, and last the one-time page
+ * asking again for imported folders that can no longer be reached.
  */
 export const useStartupExperienceGate = () => {
     const lastSeenGuideVersion = useSettingsModalStore(state => state.lastSeenGuideVersion);
-    const hasChosenPlaybackEntryView = usePlaybackEntryViewStore(state => state.hasChosenPlaybackEntryView);
-    const hasSeenLibrarySuitePrompt = usePlaybackEntryViewStore(state => state.hasSeenLibrarySuitePrompt);
-    const needsLibrarySuitePrompt = hasOnboardingLibrarySuiteChoice() && !hasSeenLibrarySuitePrompt;
     const isPlaybackEntryViewPromptOpen = usePlaybackEntryViewStore(state => state.isPlaybackEntryViewPromptOpen);
     const sourcesOnboardingStatus = useSourcesOnboardingStore(state => state.status);
     const needsSourcesPrompt = sourcesOnboardingStatus === 'owed';
@@ -102,8 +89,6 @@ export const useStartupExperienceGate = () => {
         hasFinishedThisRelease: Boolean(appVersion && lastSeenGuideVersion === appVersion),
         hasSeenReleaseNotes: Boolean(appVersion && lastSeenReleaseNotesVersion === appVersion),
         isReleaseNotesOpen,
-        hasChosenPlaybackEntryView,
-        needsLibrarySuitePrompt,
         needsSourcesPrompt,
         isPlaybackEntryViewPromptOpen,
         needsLocalFolderAccessPrompt,
@@ -123,13 +108,10 @@ export const useStartupExperienceGate = () => {
     useEffect(() => {
         if (nextStep === 'release-notes') {
             setIsReleaseNotesOpen(true);
-        } else if (nextStep === 'playback-entry-view') {
-            // The prompt's pages are fixed when it opens: it waits for the main process's word on the sources page.
+        } else if (nextStep === 'sources') {
+            // Waits for the main process's word on the sources page before opening.
             if (sourcesOnboardingStatus === 'unknown') return;
-            requestPlaybackEntryViewPrompt({
-                withSources: sourcesOnboardingStatus === 'owed',
-                withLibrarySuite: hasOnboardingLibrarySuiteChoice(),
-            });
+            requestPlaybackEntryViewPrompt({ withSources: sourcesOnboardingStatus === 'owed' });
         } else if (nextStep === 'local-folder-access') {
             openLocalFolderAccessPrompt();
         }

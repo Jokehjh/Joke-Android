@@ -79,8 +79,7 @@ Lyrics Reimagined // 辞曲新境
 ## 快速下载
 
 > [!TIP]
-> - **官网**：[jokehjh.github.io/huanhu-site](https://jokehjh.github.io/huanhu-site/)
-> - **GitHub**：[Latest Release](https://github.com/Jokehjh/Huanhu-Android/releases/latest)
+> - **GitHub**：[Latest Release](https://github.com/whycfawa/folia-android/releases)
 
 ## 展示
 

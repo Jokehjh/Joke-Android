@@ -39,7 +39,7 @@
     <style>
       html,
       body {
-        background-color: #030b11;
+        background-color: #04121b;
       }
 
       #app-splash {
@@ -48,8 +48,12 @@
         z-index: 2147483000;
         display: grid;
         place-items: center;
-        background:
-          radial-gradient(120% 90% at 50% 40%, #0a2433 0%, #051722 46%, #030b11 100%);
+        background-color: #04121b;
+        background-image:
+          radial-gradient(120% 78% at 50% 26%, rgba(33, 116, 148, 0.42) 0%, rgba(6, 32, 45, 0) 62%),
+          radial-gradient(96% 60% at 14% 88%, rgba(38, 140, 118, 0.28) 0%, rgba(4, 18, 27, 0) 70%),
+          radial-gradient(90% 56% at 88% 74%, rgba(28, 92, 140, 0.3) 0%, rgba(4, 18, 27, 0) 72%),
+          linear-gradient(180deg, #06202d 0%, #04121b 56%, #030d14 100%);
         font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
         transition: opacity 320ms ease;
       }
@@ -104,7 +108,7 @@
         height: auto;
         border-radius: 24%;
         box-shadow: 0 18px 48px rgba(2, 32, 48, 0.7), 0 0 0 1px rgba(150, 236, 255, 0.14);
-        animation: hh-mark-in 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: hh-mark-in 720ms cubic-bezier(0.2, 0.9, 0.24, 1) both;
       }
 
       #app-splash .hh-line {
@@ -124,16 +128,19 @@
         animation: hh-name-in 560ms ease 380ms both;
       }
 
+      /* 只动 transform / opacity：冷启动那一帧不能挂 filter，弱机上会掉帧 */
       @keyframes hh-mark-in {
         0% {
           opacity: 0;
-          transform: scale(0.84) translateY(10px);
-          filter: blur(8px);
+          transform: scale(0.84) translate3d(0, 10px, 0);
+        }
+        62% {
+          opacity: 1;
+          transform: scale(1.02) translate3d(0, -1px, 0);
         }
         100% {
           opacity: 1;
-          transform: scale(1) translateY(0);
-          filter: blur(0);
+          transform: scale(1) translate3d(0, 0, 0);
         }
       }
 

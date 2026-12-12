@@ -5,22 +5,30 @@ import '../../styles/welcomeSplash.css';
 
 // src/components/welcome/WelcomeSplash.tsx
 // 第一次打开、以及每次版本号变了（覆盖安装）时出现的开屏：
-// 背景是模糊流动的湖水，八道透明水流从四面八方聚到正中间，收成图标；
+// 背景是流动的湖水，十道半透明水流从四面八方聚到正中间，收成图标；
 // 图标落定后名字、说明、按钮依次浮现。点「开始体验」才从中间生成水圈，
 // 一圈水波向外扩散后进入应用——不点就停在这里，不会自己走。
 
 const STORAGE_KEY = 'huanhu.welcome.version';
-// 和 welcomeSplash.css 里的时长对齐：水圈 60ms 后起、760ms 铺满，接着整层淡出 200ms。
-const RING_DELAY_MS = 60;
-const RING_MS = 760;
-const FADE_OUT_MS = 200;
+// 和 welcomeSplash.css 里的时长对齐：水圈 40ms 后起、820ms 铺满，接着整层淡出 220ms。
+const RING_DELAY_MS = 40;
+const RING_MS = 820;
+const FADE_OUT_MS = 220;
 
 type Phase = 'enter' | 'leaving' | 'fading' | 'gone';
 
-/** 关键文字颜色直接写在元素上，避免被主题变量或系统强制配色冲淡。 */
+/** 关键颜色直接写在元素上，避免被主题变量或系统强制配色冲淡。 */
 const INK = '#eafcff';
-const INK_SOFT = '#b8d9e6';
-const INK_FAINT = 'rgba(184, 217, 230, 0.62)';
+const INK_SOFT = '#bad9e6';
+const INK_FAINT = 'rgba(186, 217, 230, 0.66)';
+
+/** 和 welcomeSplash.css 里的底色一致，写在这里是为了任何样式表都盖不掉。 */
+const SHELL_BACKGROUND = [
+    'radial-gradient(120% 78% at 50% 26%, rgba(33, 116, 148, 0.42) 0%, rgba(6, 32, 45, 0) 62%)',
+    'radial-gradient(96% 60% at 14% 88%, rgba(38, 140, 118, 0.28) 0%, rgba(4, 18, 27, 0) 70%)',
+    'radial-gradient(90% 56% at 88% 74%, rgba(28, 92, 140, 0.3) 0%, rgba(4, 18, 27, 0) 72%)',
+    'linear-gradient(180deg, #06202d 0%, #04121b 56%, #030d14 100%)',
+].join(', ');
 
 export const WelcomeSplash: React.FC = () => {
     const { t } = useTranslation();
@@ -32,11 +40,19 @@ export const WelcomeSplash: React.FC = () => {
             return 'enter';
         }
     });
+    // 会聚点要落在图标上，而不是屏幕正中：量一次图标中心相对屏幕中心的位移。
+    const [focusY, setFocusY] = useState(0);
+    const mark = useRef<HTMLDivElement | null>(null);
     const reduced = useRef(false);
     const timers = useRef<number[]>([]);
     const cta = useRef<HTMLButtonElement | null>(null);
 
     useEffect(() => {
+        const el = mark.current;
+        if (el) {
+            const rect = el.getBoundingClientRect();
+            setFocusY(Math.round(rect.top + rect.height / 2 - window.innerHeight / 2));
+        }
         reduced.current = readReducedMotion('uiMicroMotion');
         return () => {
             timers.current.forEach(id => window.clearTimeout(id));
@@ -79,7 +95,7 @@ export const WelcomeSplash: React.FC = () => {
             return;
         }
         // 水圈扩散到边缘以后整层再淡淡退掉，让下面的界面浮上来，而不是硬切。
-        timers.current.push(window.setTimeout(() => setPhase('fading'), RING_DELAY_MS + RING_MS * 0.78));
+        timers.current.push(window.setTimeout(() => setPhase('fading'), RING_DELAY_MS + RING_MS * 0.8));
         timers.current.push(window.setTimeout(finish, RING_DELAY_MS + RING_MS + FADE_OUT_MS));
     }, [finish]);
 
@@ -91,9 +107,14 @@ export const WelcomeSplash: React.FC = () => {
             role="dialog"
             aria-modal="true"
             aria-label={t('welcome.title')}
-            style={{ backgroundColor: '#04121b', color: INK }}
+            style={{
+                backgroundColor: '#04121b',
+                backgroundImage: SHELL_BACKGROUND,
+                color: INK,
+                ['--hh-focus-y' as string]: `${focusY}px`,
+            }}
         >
-            {/* 背景：模糊流动的湖水，几道缓慢横移的水带 + 一层低透明水纹 */}
+            {/* 背景：流动的湖水，几道很宽的水带缓慢横移 + 一层极淡水纹 */}
             <div className="jk-welcome-bg" aria-hidden>
                 <span className="hh-flow is-a" />
                 <span className="hh-flow is-b" />
@@ -102,17 +123,16 @@ export const WelcomeSplash: React.FC = () => {
                 <span className="hh-grain" />
             </div>
 
-            {/* 汇聚：八道透明水流从四周收向中心，外加两圈收缩的水涡 */}
+            {/* 汇聚：三整块锥形水光从四周收向中心，中心一团亮水，外加两圈收缩的水涡 */}
             <div className="hh-converge" aria-hidden>
-                {[0, 45, 90, 135, 180, 225, 270, 315].map((angle, index) => (
-                    <i key={angle} style={{ ['--a' as string]: `${angle}deg`, animationDelay: `${index * 40}ms` }} />
-                ))}
-                <span className="hh-vortex" />
-                <span className="hh-vortex is-late" />
+                <span className="hh-inflow" />
+                <span className="hh-inflow is-mint" />
+                <span className="hh-inflow is-sheet" />
+                <span className="hh-core" />
             </div>
 
             <div className="jk-welcome-body">
-                <div className="jk-welcome-icon">
+                <div className="jk-welcome-icon" ref={mark}>
                     <span className="jk-welcome-halo" aria-hidden />
                     <img src="/huanhu-icon.png" alt="" draggable={false} />
                 </div>
