@@ -25,7 +25,7 @@ import VisPlaygroundSampleStage, { SampleBox } from '../../visualizer/window/Vis
 import PreviewSourceSwitch, { type PreviewSource } from '../../visualizer/preview/PreviewSourceSwitch';
 import type { LivePreviewContent } from '../../visualizer/preview/livePreviewFeed';
 import { Tooltip } from '../settings/kit';
-import { SAMPLE_COLOR_MOTION_CLASS, ThemeSampleButton, ThemeSampleCard, themeSampleVars } from './ThemeSample';
+import { SAMPLE_COLOR_MOTION_CLASS, ThemeSampleCard, themeSampleVars } from './ThemeSample';
 import type { EditableMode } from './themeParkDraft';
 
 // src/components/modal/theme-park/ThemeParkPreview.tsx
@@ -218,10 +218,9 @@ const ThemePreview: React.FC<{
                 </div>
 
                 <div aria-hidden className="pointer-events-none absolute inset-0 z-10">
-                    <div className="absolute inset-x-5 bottom-[18px] flex items-center gap-4">
+                    <div className="absolute inset-x-5 bottom-[18px] flex items-center gap-3">
                         <ThemeSampleCard title={liveContent?.songTitle} artist={liveContent?.songArtist} coverUrl={liveContent?.coverUrl ?? undefined} />
                         <ThemeSampleProgress currentTime={progressTime} duration={liveContent ? liveContent.duration : VIS_PLAYGROUND_PREVIEW_LOOP_DURATION} />
-                        <ThemeSampleButton />
                     </div>
                 </div>
             </SampleBox>

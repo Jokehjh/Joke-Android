@@ -34,6 +34,7 @@
 }
 </script>
     <!-- 首屏加载遮罩：内联样式，随 HTML 首帧一起绘制，不等 index.css 与 JS bundle。
+         只是一层与背景同色的纯色，没有字母、没有动画，免得启动时先看一段 J。
          由 src/utils/appSplash.ts 在 React 挂载后淡出并移除。 -->
     <style>
       html,
@@ -45,11 +46,7 @@
         position: fixed;
         inset: 0;
         z-index: 2147483000;
-        display: flex;
-        align-items: center;
-        justify-content: center;
         background-color: #09090b;
-        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
         transition: opacity 320ms ease;
       }
 
@@ -57,157 +54,10 @@
         opacity: 0;
         pointer-events: none;
       }
-
-      #app-splash .app-splash-inner {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 22px;
-        opacity: 0;
-        /* 延迟淡入：命中缓存的秒开不会闪一下遮罩内容。 */
-        animation: app-splash-in 420ms ease 180ms forwards;
-      }
-
-      /* 启动页只有一个巨大的 J：字母压在正中，右侧贴着边缘亮起一束暖光。 */
-      #app-splash .app-splash-stage {
-        position: relative;
-        display: grid;
-        place-items: center;
-        width: clamp(190px, 40vw, 290px);
-        aspect-ratio: 1;
-      }
-
-      #app-splash .app-splash-glow {
-        position: absolute;
-        top: 50%;
-        left: 63%;
-        width: 62%;
-        height: 82%;
-        transform: translate(-50%, -50%);
-        border-radius: 50%;
-        background: radial-gradient(
-          circle,
-          rgba(255, 112, 64, 0.5) 0%,
-          rgba(255, 45, 110, 0.2) 46%,
-          rgba(9, 9, 11, 0) 72%
-        );
-        animation: app-splash-flare 900ms ease-out 120ms both,
-          app-splash-glow 4200ms ease-in-out 1020ms infinite;
-      }
-
-      #app-splash .app-splash-letter {
-        position: relative;
-        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-        font-weight: 800;
-        font-size: clamp(78px, 18vw, 124px);
-        line-height: 0.92;
-        letter-spacing: -0.03em;
-        color: #fff6ec;
-        /* 边缘那道光：贴着字母走一圈的暖色描边光晕。 */
-        filter: drop-shadow(0 0 18px rgba(255, 122, 61, 0.45))
-          drop-shadow(4px 0 14px rgba(255, 61, 122, 0.28));
-        animation: app-splash-letter-in 640ms cubic-bezier(0.22, 1, 0.36, 1) both,
-          app-splash-letter-breathe 4200ms ease-in-out 640ms infinite;
-      }
-
-      #app-splash .app-splash-word {
-        position: relative;
-        font-size: clamp(12px, 3.2vw, 15px);
-        font-weight: 500;
-        letter-spacing: 0.34em;
-        text-indent: 0.34em;
-        color: rgba(255, 255, 255, 0.6);
-        animation: app-splash-word-in 520ms ease 460ms both;
-      }
-
-      @keyframes app-splash-in {
-        to {
-          opacity: 1;
-        }
-      }
-
-      @keyframes app-splash-letter-in {
-        0% {
-          opacity: 0;
-          transform: scale(0.9) translateY(6px);
-        }
-        100% {
-          opacity: 1;
-          transform: scale(1) translateY(0);
-        }
-      }
-
-      @keyframes app-splash-letter-breathe {
-        0%,
-        100% {
-          transform: scale(1);
-        }
-        50% {
-          transform: scale(1.018);
-        }
-      }
-
-      /* 光先猛地亮一下，再收成缓慢的呼吸，避免一直闪。 */
-      @keyframes app-splash-flare {
-        0% {
-          opacity: 0;
-        }
-        40% {
-          opacity: 1;
-        }
-        100% {
-          opacity: 0.85;
-        }
-      }
-
-      @keyframes app-splash-glow {
-        0%,
-        100% {
-          opacity: 0.85;
-          transform: translate(-50%, -50%) scale(1);
-        }
-        50% {
-          opacity: 1;
-          transform: translate(-50%, -50%) scale(1.06);
-        }
-      }
-
-      @keyframes app-splash-word-in {
-        from {
-          opacity: 0;
-          transform: translateY(6px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        #app-splash .app-splash-inner {
-          opacity: 1;
-          animation: none;
-        }
-
-        /* 不动，就静静显示字母和字。 */
-        #app-splash .app-splash-letter,
-        #app-splash .app-splash-glow,
-        #app-splash .app-splash-word {
-          animation: none;
-        }
-      }
     </style>
 </head>
   <body>
-    <div id="app-splash" role="status" aria-live="polite" aria-label="Loading Joke">
-      <div class="app-splash-inner">
-        <div class="app-splash-stage">
-          <div class="app-splash-glow" aria-hidden="true"></div>
-          <div class="app-splash-letter" aria-hidden="true">J</div>
-        </div>
-        <div class="app-splash-word">Joke</div>
-      </div>
-    </div>
+    <div id="app-splash" role="status" aria-live="polite" aria-label="Loading Joke"></div>
     <script>
       (function () {
         try {
