@@ -10,10 +10,11 @@ import '../../styles/welcomeSplash.css';
 // 一圈水波向外扩散后进入应用——不点就停在这里，不会自己走。
 
 const STORAGE_KEY = 'huanhu.welcome.version';
-// 和 welcomeSplash.css 里的时长对齐：水圈 40ms 后起、820ms 铺满，接着整层淡出 220ms。
-const RING_DELAY_MS = 40;
-const RING_MS = 820;
-const FADE_OUT_MS = 220;
+// 和 welcomeSplash.css 里的时长对齐：先让文字退场，190ms 后水面从中间荡开，
+// 780ms 长到盖满整块屏幕（一镜到底），再多留 60ms 收尾。
+const REVEAL_DELAY_MS = 190;
+const REVEAL_MS = 900;
+const TAIL_MS = 60;
 
 type Phase = 'enter' | 'leaving' | 'fading' | 'gone';
 
@@ -43,6 +44,8 @@ export const WelcomeSplash: React.FC = () => {
     // 会聚点要落在图标上，而不是屏幕正中：量一次图标中心相对屏幕中心的位移。
     const [focusY, setFocusY] = useState(0);
     const mark = useRef<HTMLDivElement | null>(null);
+    // index.html 的冷启动遮罩已经演过「水汇成图标」；接着那一帧走，不重播。
+    const [continuing] = useState(() => Boolean((window as unknown as { __hhColdSplash?: boolean }).__hhColdSplash));
     const reduced = useRef(false);
     const timers = useRef<number[]>([]);
     const cta = useRef<HTMLButtonElement | null>(null);
@@ -87,23 +90,23 @@ export const WelcomeSplash: React.FC = () => {
         try {
             localStorage.setItem(STORAGE_KEY, __APP_VERSION__);
         } catch { /* 存不进去就下次再看一遍，不算错 */ }
-        setPhase('leaving');
         // 收尾交给 leaving 那套过渡，别让回弹动画和它抢 transform。
         cta.current?.classList.remove('is-press', 'is-pop');
         if (reduced.current) {
-            timers.current.push(window.setTimeout(finish, 240));
+            // 不要动效的人：直接换页，不留空档。
+            setPhase('fading');
+            timers.current.push(window.setTimeout(finish, 160));
             return;
         }
-        // 水圈扩散到边缘以后整层再淡淡退掉，让下面的界面浮上来，而不是硬切。
-        timers.current.push(window.setTimeout(() => setPhase('fading'), RING_DELAY_MS + RING_MS * 0.8));
-        timers.current.push(window.setTimeout(finish, RING_DELAY_MS + RING_MS + FADE_OUT_MS));
+        setPhase('leaving');
+        timers.current.push(window.setTimeout(finish, REVEAL_DELAY_MS + REVEAL_MS + TAIL_MS));
     }, [finish]);
 
     if (phase === 'gone') return null;
 
     return (
         <div
-            className={`jk-welcome${phase === 'leaving' ? ' is-leaving' : ''}${phase === 'fading' ? ' is-fading' : ''}${reduced.current ? ' is-quiet' : ''}`}
+            className={`jk-welcome${phase === 'leaving' ? ' is-leaving is-revealing' : ''}${phase === 'fading' ? ' is-fading' : ''}${reduced.current ? ' is-quiet' : ''}${continuing ? ' is-continuing' : ''}`}
             role="dialog"
             aria-modal="true"
             aria-label={t('welcome.title')}
@@ -120,7 +123,6 @@ export const WelcomeSplash: React.FC = () => {
                 <span className="hh-flow is-b" />
                 <span className="hh-flow is-c" />
                 <span className="hh-flow is-d" />
-                <span className="hh-grain" />
             </div>
 
             {/* 汇聚：三整块锥形水光从四周收向中心，中心一团亮水，外加两圈收缩的水涡 */}

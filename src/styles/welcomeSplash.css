@@ -31,10 +31,35 @@
     -webkit-tap-highlight-color: transparent;
     backface-visibility: hidden;
     animation: hh-welcome-in 260ms ease both;
-    transition: opacity 220ms linear;
 }
 
-.jk-welcome.is-fading { opacity: 0; }
+/* 一镜到底：点「开始体验」后，水面从中间荡开——中间先出现一个洞，洞里已经是软件本体，
+   洞沿着一圈水波往外长，长到盖满屏幕时开屏才退场。这样不会「一闪」到软件页。
+   洞用 mask 的透明圆挖出来（clip-path 是「留下圆内」，正好相反，用不了）。 */
+@property --hh-hole {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+.jk-welcome.is-revealing {
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) var(--hh-hole), rgba(0, 0, 0, 0.55) calc(var(--hh-hole) + 26px), #000 calc(var(--hh-hole) + 54px));
+    mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) var(--hh-hole), rgba(0, 0, 0, 0.55) calc(var(--hh-hole) + 26px), #000 calc(var(--hh-hole) + 54px));
+    animation: hh-reveal 900ms cubic-bezier(0.42, 0.12, 0.3, 1) 190ms both, hh-late-fade 220ms linear 960ms both;
+}
+
+/* 收尾：不管遮罩在不在，最后两百毫秒一律淡掉，绝不留下一条边 */
+@keyframes hh-late-fade {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes hh-reveal {
+    0% { --hh-hole: 0vmax; }
+    100% { --hh-hole: 58vmax; }
+}
+
+.jk-welcome.is-fading { opacity: 0; transition: opacity 140ms linear; }
 
 @keyframes hh-welcome-in {
     from { opacity: 0; }
@@ -486,7 +511,9 @@
 
 .jk-welcome-tagline {
     margin: 0;
-    max-width: 78vw;
+    max-width: min(78vw, 320px);
+    white-space: normal;
+    overflow-wrap: break-word;
     text-align: center;
     font-size: 13.5px;
     line-height: 1.7;
@@ -518,11 +545,16 @@
 }
 
 .jk-welcome.is-leaving .jk-welcome-body,
-.jk-welcome.is-leaving .jk-welcome-foot {
+.jk-welcome.is-leaving .jk-welcome-foot,
+.jk-welcome.is-continuing.is-leaving .jk-welcome-body,
+.jk-welcome.is-continuing.is-leaving .jk-welcome-foot {
     opacity: 0;
-    transform: translate3d(0, 6px, 0) scale(1.015);
-    transition: opacity 170ms linear, transform 210ms cubic-bezier(0.4, 0, 1, 1);
+    transform: translate3d(0, 8px, 0) scale(1.02);
+    transition: opacity 150ms linear, transform 190ms cubic-bezier(0.4, 0, 1, 1);
 }
+
+/* 水流已经收完，离场时别再让它冒出来 */
+.jk-welcome.is-leaving .hh-converge { opacity: 0; transition: opacity 200ms linear; }
 
 .jk-welcome-cta {
     position: relative;
@@ -599,7 +631,7 @@
     opacity: 0;
     transform: scale(0.04);
     will-change: transform, opacity;
-    animation: hh-ring-out 860ms cubic-bezier(0.22, 0.66, 0.24, 1) 40ms both;
+    animation: hh-ring-out 800ms cubic-bezier(0.3, 0.72, 0.22, 1) 200ms both;
 }
 
 .hh-ring.is-two {
@@ -613,7 +645,8 @@
         rgba(198, 255, 236, 0.5) 93%,
         rgba(136, 238, 208, 0.14) 98%,
         rgba(136, 238, 208, 0) 100%);
-    animation-delay: 190ms;
+    animation-delay: 300ms;
+    animation-duration: 720ms;
 }
 
 @keyframes hh-ring-out {
@@ -642,7 +675,7 @@
     opacity: 0;
     transform: scale(0.06);
     will-change: transform, opacity;
-    animation: hh-fill-out 860ms cubic-bezier(0.26, 0.62, 0.28, 1) 80ms both;
+    animation: hh-fill-out 780ms cubic-bezier(0.3, 0.72, 0.22, 1) 210ms both;
 }
 
 @keyframes hh-fill-out {
@@ -650,6 +683,27 @@
     24% { opacity: 0.95; }
     62% { transform: scale(0.7); opacity: 0.8; }
     100% { transform: scale(1); opacity: 0; }
+}
+
+/* 冷启动时 index.html 的遮罩已经把「水汇成图标」演完了：这里接着那一帧走，
+   不重播汇聚、不重播图标弹跳，只让说明与按钮浮上来，避免图标闪两次。 */
+.jk-welcome.is-continuing { animation: none; }
+.jk-welcome.is-continuing .hh-converge { display: none; }
+.jk-welcome.is-continuing .jk-welcome-icon,
+.jk-welcome.is-continuing .jk-welcome-title,
+.jk-welcome.is-continuing .jk-welcome-tagline,
+.jk-welcome.is-continuing .jk-welcome-foot {
+    animation: none;
+    opacity: 1;
+    transform: none;
+}
+.jk-welcome.is-continuing.is-revealing {
+    animation: hh-reveal 900ms cubic-bezier(0.42, 0.12, 0.3, 1) 190ms both, hh-late-fade 220ms linear 960ms both;
+}
+
+.jk-welcome.is-continuing .jk-welcome-halo {
+    animation: hh-halo-breathe 6.4s ease-in-out infinite;
+    opacity: 0.4;
 }
 
 /* 系统要求减少动态效果：所有动画停住，直接显示静态一帧 */

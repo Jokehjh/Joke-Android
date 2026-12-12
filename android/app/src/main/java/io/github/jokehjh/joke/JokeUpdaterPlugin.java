@@ -159,7 +159,13 @@ public class JokeUpdaterPlugin extends Plugin {
             if (cancelled) break;
             String candidate = ordered.get(index);
             try {
-                long written = downloadOnce(candidate, temp, lanes);
+                // 让最快的几个源一起扛：第一个是本次候选，其余按测速顺序排它后面。
+                List<String> laneSources = new ArrayList<>();
+                laneSources.add(candidate);
+                for (String other : ordered) {
+                    if (!other.equals(candidate)) laneSources.add(other);
+                }
+                long written = downloadOnce(laneSources, temp, lanes);
                 if (cancelled) throw new IllegalStateException("cancelled");
                 PackageInfo info = archiveInfo(temp);
                 if (info == null) throw new IllegalStateException("not an apk");
@@ -192,7 +198,8 @@ public class JokeUpdaterPlugin extends Plugin {
     }
 
     /** 先用一个 HEAD 试出长度与 Range 支持，再决定分段还是单流。 */
-    private long downloadOnce(String url, File temp, int lanes) throws Exception {
+    private long downloadOnce(List<String> sources, File temp, int lanes) throws Exception {
+        String url = sources.get(0);
         long total = -1;
         boolean ranged = false;
         HttpURLConnection probe = open(url);
@@ -211,8 +218,8 @@ public class JokeUpdaterPlugin extends Plugin {
             probe.disconnect();
             activeConnection = null;
         }
-        if (total > 4L * 1024 * 1024 && ranged && lanes > 1) {
-            return downloadLanes(url, temp, total, lanes);
+        if (total > 2L * 1024 * 1024 && ranged && lanes > 1) {
+            return downloadLanes(sources, temp, total, lanes);
         }
         return downloadStream(url, temp, total);
     }
@@ -246,13 +253,19 @@ public class JokeUpdaterPlugin extends Plugin {
         return written;
     }
 
-    /** 分成 lanes 段并行取，各写各的区间，进度按总字节汇总。 */
-    private long downloadLanes(String url, File temp, long total, int lanes) throws Exception {
+    /**
+     * 分成 lanes 段并行取，各写各的区间，进度按总字节汇总。
+     *
+     * 关键点：不同的段走不同的源（前两个最快的镜像交替分），这样总带宽是几个源加起来，
+     * 而不是把一份带宽切成几段。某一段的源断了就换下一个源接着下这一段。
+     */
+    private long downloadLanes(List<String> sources, File temp, long total, int lanes) throws Exception {
         try (RandomAccessFile raf = new RandomAccessFile(temp, "rw")) {
             raf.setLength(total);
         }
         final AtomicLong written = new AtomicLong(0L);
         final long part = total / lanes;
+        int usable = Math.max(1, Math.min(sources.size(), 2));
         ExecutorService pool = Executors.newFixedThreadPool(lanes);
         List<Future<?>> futures = new ArrayList<>();
         List<HttpURLConnection> registry = Collections.synchronizedList(new ArrayList<>());
@@ -260,8 +273,16 @@ public class JokeUpdaterPlugin extends Plugin {
         for (int lane = 0; lane < lanes; lane++) {
             final long from = lane * part;
             final long to = lane == lanes - 1 ? total - 1 : from + part - 1;
+            // 这一段先走第 lane%usable 个源，剩下的源按顺序当后备。
+            final List<String> laneSources = new ArrayList<>();
+            for (int step = 0; step < sources.size(); step++) {
+                laneSources.add(sources.get((lane + step) % sources.size()));
+            }
+            if (laneSources.size() > usable) {
+                laneSources.subList(usable, laneSources.size()).clear();
+            }
             futures.add(pool.submit(() -> {
-                downloadRange(url, temp, from, to, written, registry);
+                downloadRange(laneSources, temp, from, to, written, registry);
                 return null;
             }));
         }
@@ -302,68 +323,96 @@ public class JokeUpdaterPlugin extends Plugin {
         return written.get();
     }
 
-    private void downloadRange(String url, File temp, long from, long to, AtomicLong written, List<HttpURLConnection> registry) throws Exception {
-        long cursor = from;
+    private void downloadRange(List<String> urls, File temp, long from, long to, AtomicLong written, List<HttpURLConnection> registry) throws Exception {
         Exception last = null;
-        for (int attempt = 0; attempt < 3 && cursor <= to; attempt++) {
-            HttpURLConnection connection = null;
-            try {
-                connection = open(url, cursor, to);
-                registry.add(connection);
-                int code = connection.getResponseCode();
-                if (code != 206 && code != 200) throw new IllegalStateException("http " + code);
-                try (RandomAccessFile partFile = new RandomAccessFile(temp, "rw");
-                     InputStream in = connection.getInputStream()) {
-                    partFile.seek(cursor);
-                    byte[] buffer = new byte[128 * 1024];
-                    while (cursor <= to) {
-                        if (cancelled) throw new IllegalStateException("cancelled");
-                        int read = in.read(buffer, 0, (int) Math.min(buffer.length, to - cursor + 1));
-                        if (read == -1) throw new IllegalStateException("short read");
-                        partFile.write(buffer, 0, read);
-                        cursor += read;
-                        written.addAndGet(read);
+        for (String url : urls) {
+            long cursor = from;
+            for (int attempt = 0; attempt < 2 && cursor <= to; attempt++) {
+                if (cancelled) throw new IllegalStateException("cancelled");
+                HttpURLConnection connection = null;
+                try {
+                    connection = open(url, cursor, to);
+                    registry.add(connection);
+                    int code = connection.getResponseCode();
+                    if (code != 206 && code != 200) throw new IllegalStateException("http " + code);
+                    try (RandomAccessFile partFile = new RandomAccessFile(temp, "rw");
+                         InputStream in = connection.getInputStream()) {
+                        partFile.seek(cursor);
+                        byte[] buffer = new byte[128 * 1024];
+                        while (cursor <= to) {
+                            if (cancelled) throw new IllegalStateException("cancelled");
+                            int read = in.read(buffer, 0, (int) Math.min(buffer.length, to - cursor + 1));
+                            if (read == -1) throw new IllegalStateException("short read");
+                            partFile.write(buffer, 0, read);
+                            cursor += read;
+                            written.addAndGet(read);
+                        }
+                    }
+                    return;
+                } catch (Exception error) {
+                    last = error;
+                    if (cancelled) throw error;
+                } finally {
+                    if (connection != null) {
+                        registry.remove(connection);
+                        connection.disconnect();
                     }
                 }
-                return;
-            } catch (Exception error) {
-                last = error;
-                if (cancelled) throw error;
-            } finally {
-                if (connection != null) {
-                    registry.remove(connection);
-                    connection.disconnect();
-                }
             }
+            // 这个源这一段没下完，换下一个源从断点接着下。
         }
-        if (cursor <= to) throw (last != null ? last : new IllegalStateException("range failed"));
+        throw (last != null ? last : new IllegalStateException("range failed"));
     }
 
-    /** 按“先拿 512KB 计时”的速度从快到慢排序；量不出来的排最后。 */
+    /**
+     * 按速度从快到慢排序。
+     *
+     * 以前是一个地址一个地址地量，三四个源光测速就要十几秒；现在所有源同时开测，
+     * 4 秒内谁先量出来谁算数，量不出来的排最后（仍然会试）。
+     */
     private List<String> orderBySpeed(List<String> candidates) {
         List<String> ordered = new ArrayList<>(candidates);
         if (ordered.size() < 2) return ordered;
-        final List<Long> speeds = new ArrayList<>();
-        for (String candidate : ordered) speeds.add(probeSpeed(candidate));
+        final long[] speeds = new long[ordered.size()];
+        List<Thread> probes = new ArrayList<>();
+        for (int i = 0; i < ordered.size(); i++) {
+            final int index = i;
+            final String candidate = ordered.get(i);
+            Thread thread = new Thread(() -> speeds[index] = probeSpeed(candidate), "joke-updater-probe-" + index);
+            thread.setDaemon(true);
+            probes.add(thread);
+            thread.start();
+        }
+        long deadline = System.currentTimeMillis() + 4500;
+        for (Thread thread : probes) {
+            long left = deadline - System.currentTimeMillis();
+            if (left <= 0) break;
+            try {
+                thread.join(left);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
         List<Integer> idx = new ArrayList<>();
         for (int i = 0; i < ordered.size(); i++) idx.add(i);
-        idx.sort((a, b) -> Long.compare(speeds.get(b), speeds.get(a)));
+        idx.sort((a, b) -> Long.compare(speeds[b], speeds[a]));
         List<String> result = new ArrayList<>();
         for (int i : idx) result.add(ordered.get(i));
         return result;
     }
 
+    /** 量一小段的速度（字节/秒）；量不出来返回 -1。 */
     private long probeSpeed(String url) {
         HttpURLConnection connection = null;
         try {
-            connection = open(url, 0, 512 * 1024 - 1);
-            activeConnection = connection;
+            connection = open(url, 0, 256 * 1024 - 1);
             long started = System.currentTimeMillis();
             long got = 0;
-            long deadline = started + 3500;
+            long deadline = started + 2200;
             try (InputStream in = connection.getInputStream()) {
-                byte[] buffer = new byte[64 * 1024];
-                while (got < 512 * 1024 && System.currentTimeMillis() < deadline) {
+                byte[] buffer = new byte[32 * 1024];
+                while (got < 256 * 1024 && System.currentTimeMillis() < deadline) {
                     int read = in.read(buffer);
                     if (read == -1) break;
                     got += read;
@@ -375,7 +424,6 @@ public class JokeUpdaterPlugin extends Plugin {
             return -1;
         } finally {
             if (connection != null) connection.disconnect();
-            activeConnection = null;
         }
     }
 

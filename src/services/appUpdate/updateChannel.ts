@@ -178,13 +178,14 @@ export const downloadUpdate = async (
                 const value = Number(event?.progress);
                 if (Number.isFinite(value)) onProgress(Math.min(1, Math.max(0, value)));
             });
-            const fileName = manifest.apk.split('/').pop() || 'joke-update.apk';
-            // 4 条连接并行取段 + 按测速换源：单个连接在 GitHub Pages 上常常只有一两百 KB/s。
+            const fileName = manifest.apk.split('/').pop() || 'huanhu-update.apk';
+            // 6 条连接并行取段，并且不同段走不同镜像：单个连接在 GitHub Pages 上常常只有一两百 KB/s，
+            // 把几份带宽叠起来才够用。
             const result = await native.download({
                 url: manifest.apk,
                 urls: manifest.mirrors,
                 fileName,
-                lanes: 4,
+                lanes: 6,
                 sha256: manifest.sha256,
             });
             downloadedApkPath = result?.path || '';

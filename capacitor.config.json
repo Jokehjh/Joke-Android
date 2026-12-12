@@ -3,7 +3,7 @@
   "appName": "幻湖",
   "webDir": "dist",
   "loggingBehavior": "debug",
-  "backgroundColor": "#09090b",
+  "backgroundColor": "#04121b",
   "android": {
     "allowMixedContent": true
   },
@@ -16,7 +16,7 @@
     "SplashScreen": {
       "launchAutoHide": true,
       "launchShowDuration": 0,
-      "backgroundColor": "#030B11",
+      "backgroundColor": "#04121B",
       "showSpinner": false
     },
     "StatusBar": {
