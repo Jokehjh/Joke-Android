@@ -23,7 +23,14 @@ export const PictureChoice = <T extends string>({ value, options, onChange, disa
     const reduced = useKitReducedMotion();
 
     return (
-        <div role="group" {...useRowAria()} aria-disabled={disabled || undefined} className={`flex w-full max-w-full flex-wrap justify-start gap-3 py-1${disabled ? ' pointer-events-none opacity-40' : ''}`}>
+        <div
+            role="group"
+            {...useRowAria()}
+            aria-disabled={disabled || undefined}
+            // 三张以内排成等宽的一行（屿灵那种一格一格）；更多就按三列往下排。
+            style={{ gridTemplateColumns: `repeat(${Math.min(options.length, 3)}, minmax(0, 1fr))` }}
+            className={`grid w-full max-w-full gap-3 py-1${disabled ? ' pointer-events-none opacity-40' : ''}`}
+        >
             {options.map(option => {
                 const selected = option.value === value;
                 return (
@@ -35,9 +42,9 @@ export const PictureChoice = <T extends string>({ value, options, onChange, disa
                         onClick={() => {
                             if (!selected) onChange(option.value);
                         }}
-                        className="group flex w-24 shrink-0 flex-col items-center gap-1.5 rounded-lg"
+                        className="group flex w-full min-w-0 flex-col items-center gap-1.5 rounded-lg"
                     >
-                        <span className="relative block h-16 w-24">
+                        <span className="relative block h-16 w-full max-w-24">
                             <span
                                 aria-hidden
                                 className={`st-t-fast absolute inset-0 overflow-hidden rounded-lg bg-[var(--st-pv)] shadow-[inset_0_0_0_1px_var(--st-line)] transition-opacity ${selected ? '' : 'opacity-70 group-hover:opacity-100'}`}

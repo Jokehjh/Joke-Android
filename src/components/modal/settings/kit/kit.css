@@ -80,8 +80,9 @@
     display: none;
 }
 
-[data-folia-settings-content] .st-row::before {
-    display: none;
+[data-folia-settings-content] .st-row::before,
+html[data-jk-native='true'] [data-folia-settings-content] .st-row::before {
+    display: none !important;
 }
 
 /* ---- unfolding: a grid row that grows from nothing to its content's height */

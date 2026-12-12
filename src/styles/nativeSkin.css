@@ -120,7 +120,8 @@ html[data-jk-native='true'] .st-window [data-st-btn='quiet'] {
 }
 
 /* Anything else that fills itself with the accent becomes the same glow capsule. */
-html[data-jk-native='true'] .st-window button[class*='bg-[var(--st-accent)]'],
+/* 开关的轨道也是这个类，但它要的是实色强调，不是按钮那层光晕。 */
+html[data-jk-native='true'] .st-window button[class*='bg-[var(--st-accent)]']:not([role='switch']),
 html[data-jk-native='true'] [data-ponder='sign-in'] {
     background-color: var(--jk-glow) !important;
     color: var(--jk-ink) !important;
@@ -136,6 +137,10 @@ html[data-jk-native='true'] .st-window button[role='switch'] {
     height: 26px !important;
 }
 
+html[data-jk-native='true'] .st-window button[role='switch'][aria-checked='true'] {
+    background-color: var(--jk-amber) !important;
+}
+
 html[data-jk-native='true'] .st-window button[role='switch'] > span:last-child {
     height: 20px !important;
     width: 20px !important;
@@ -145,8 +150,9 @@ html[data-jk-native='true'] .st-window button[role='switch'] > span:last-child {
     box-shadow: 0 1px 3px rgba(17, 17, 19, 0.28) !important;
 }
 
-/* Segmented control: well track, white selected pill, 13px labels. */
-html[data-jk-native='true'] .st-window [role='group'],
+/* Segmented control: well track, white selected pill, 13px labels. Only the segmented control wears
+   the well: Chips and PictureChoice are [role=group] too, and giving them a pill-shaped well drew a
+   big grey blob under them. */
 html[data-jk-native='true'] .st-window [data-st-segmented] {
     background: var(--jk-well) !important;
     border-radius: var(--jk-radius-full) !important;
@@ -805,9 +811,10 @@ html[data-jk-native='true'] .theme-glass-panel {
     -webkit-backdrop-filter: blur(30px) saturate(1.1) !important;
 }
 
-html[data-jk-native='true'] [data-folia-settings-panel] .st-row + .st-row,
-html[data-jk-native='true'] .st-window .st-row + .st-row {
-    border-top: 1px solid var(--t-hairline-soft) !important;
+/* 行与行之间不再画线：设置按屿灵的排版，靠行高和留白分。这条以前为了表格感加的线留在别处没有用途，
+   一并去掉（别的列表仍用 .st-row::before 那条细线）。 */
+html[data-jk-native='true'] [data-folia-settings-panel] .st-row + .st-row {
+    border-top: 0 !important;
 }
 
 /* 设置里的说明文字：一律副文色，不靠透明度做层级。 */
