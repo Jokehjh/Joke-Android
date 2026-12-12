@@ -36,10 +36,15 @@ export const buildOnlineGridTabs = (
 };
 
 /** 没有卡片列表的在线页上的二级页签：位置与 DesktopGrid3DSurface 的那一行相同（顶部胶囊正下方、同一条中线）。 */
-export const OnlineGridTabsRow: React.FC<{ tabs: DesktopGrid3DAction[]; isDaylight: boolean; label: string }> = ({ tabs, isDaylight, label }) => {
+export const OnlineGridTabsRow: React.FC<{ tabs: DesktopGrid3DAction[]; isDaylight: boolean; label: string; compact?: boolean }> = ({ tabs, isDaylight, label, compact = false }) => {
     if (tabs.length === 0) return null;
     return (
-        <div className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center px-4" data-home-online-tabs>
+        <div
+            // 横屏（手机横过来、窗口比它高还宽）时这一行往上提一点：短屏上页头底下的留白显得太厚，
+            // 小胶囊离页头太远。竖屏与桌面宽窗不动。
+            className={`pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center px-4 ${compact ? 'landscape:-translate-y-5' : ''}`}
+            data-home-online-tabs
+        >
             <GridViewTabs tabs={tabs} isDaylight={isDaylight} label={label} />
         </div>
     );
