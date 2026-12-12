@@ -4297,7 +4297,7 @@ export default {
     "memoryAverage": "Average",
     "memoryByProcess": "By process",
     "memorySeriesUnavailable": "Not reported on this platform",
-    "reduceMotionSection": "Reduce motion",
+    "reduceMotionSection": "Motion",
     "reduceMotionSectionDesc": "Joke plays full animation by default. Turn an item on to reduce motion there.",
     "reduceMotionFollowSystem": "Follow system setting",
     "reduceMotionFollowSystemDesc": "The system's animation setting decides all motion",

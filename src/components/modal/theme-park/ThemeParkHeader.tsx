@@ -30,7 +30,7 @@ export const ThemeParkHeaderSlot: React.FC<ThemeParkHeaderSlotProps> = ({ target
                 options={TARGETS.map(({ id, labelKey }) => ({ value: id, label: t(labelKey) }))}
                 onChange={onTargetChange}
             />
-            <span className="ml-1 min-w-0 flex-1 truncate text-xs text-[color:var(--st-t3)]">{targetHint}</span>
+            <span className="ml-1 hidden min-w-0 flex-1 truncate text-xs text-[color:var(--st-t3)] sm:block">{targetHint}</span>
         </>
     );
 };

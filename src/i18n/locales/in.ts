@@ -4295,7 +4295,7 @@ export default {
     "memoryAverage": "Rata-rata",
     "memoryByProcess": "Per proses",
     "memorySeriesUnavailable": "Tidak dilaporkan di platform ini",
-    "reduceMotionSection": "Kurangi gerakan",
+    "reduceMotionSection": "Gerakan",
     "reduceMotionSectionDesc": "Joke memutar animasi penuh secara bawaan. Aktifkan satu butir untuk mengurangi gerakan di bagian itu.",
     "reduceMotionFollowSystem": "Ikuti pengaturan sistem",
     "reduceMotionFollowSystemDesc": "Pengaturan animasi sistem menentukan semua gerakan",

@@ -4297,7 +4297,7 @@ export default {
     "memoryAverage": "平均",
     "memoryByProcess": "分进程",
     "memorySeriesUnavailable": "当前系统不提供这个数据",
-    "reduceMotionSection": "降低动态效果",
+    "reduceMotionSection": "动态效果",
     "reduceMotionSectionDesc": "Joke 默认播放完整动画。打开某一项，那一处的动效就会降低。",
     "reduceMotionFollowSystem": "跟随系统设置",
     "reduceMotionFollowSystemDesc": "由系统的动画设置决定全部动效",

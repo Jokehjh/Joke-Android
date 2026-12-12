@@ -4295,7 +4295,7 @@ export default {
     "memoryAverage": "Trung bình",
     "memoryByProcess": "Theo tiến trình",
     "memorySeriesUnavailable": "Không hỗ trợ trên nền tảng này",
-    "reduceMotionSection": "Giảm chuyển động",
+    "reduceMotionSection": "Chuyển động",
     "reduceMotionSectionDesc": "Mặc định Joke phát đầy đủ hiệu ứng và không tự động theo cài đặt hệ thống. Tắt các khu vực cần hiển thị tĩnh hơn.",
     "reduceMotionFollowSystem": "Theo cài đặt hệ thống",
     "reduceMotionFollowSystemDesc": "Để cài đặt hiệu ứng của hệ điều hành giảm chuyển động toàn bộ, như các phiên bản trước.",
