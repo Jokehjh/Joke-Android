@@ -153,17 +153,18 @@ export const installedVersionCode = async (): Promise<number> => {
 export const checkForUpdate = async (): Promise<UpdateCheck> => {
     if (!isUpdateSupported()) return { ok: false, error: 'unsupported' };
     const current = await installedVersionCode();
-    // 拿到的第一份清单当兜底：两个源都说没新版，就是真的没新版（不是清单坏了）。
-    let reachable: UpdateManifest | null = null;
-    for (const source of SOURCES) {
-        const manifest = await fetchManifest(source);
-        if (!manifest) continue;
-        if (!reachable) reachable = manifest;
-        // 版本号低于等于当前就是没有新版；更高才算数，避免两个源里有个旧的把新的盖掉。
-        if (manifest.versionCode > current) return { ok: true, manifest, current, newer: true };
-    }
-    if (reachable) return { ok: true, manifest: reachable, current, newer: false };
-    return { ok: false, error: 'network' };
+    // 三个通道同时拉，取版本号最高的那一份。
+    //
+    // 这里原来是一条一条试、取「第一个比当前版本高的」：主站 github.io 在国内经常连不上，
+    // 就会退到 jsDelivr —— 而 jsDelivr 对 @main 分支的文件缓存很久（实测停在 0.3.6），
+    // 再退到 GitHub latest 那条也停过 0.3.2。旧清单的版本号不高于当前，于是整个检查
+    // 返回「已是最新」，软件里就永远看不到新版。并行取最大值以后，任何一条通道陈旧都拖不住更新。
+    const manifests = (
+        await Promise.all(SOURCES.map((source) => fetchManifest(source)))
+    ).filter((item): item is UpdateManifest => Boolean(item));
+    if (!manifests.length) return { ok: false, error: 'network' };
+    const best = manifests.reduce((a, b) => (b.versionCode > a.versionCode ? b : a));
+    return { ok: true, manifest: best, current, newer: best.versionCode > current };
 };
 
 export const downloadUpdate = async (

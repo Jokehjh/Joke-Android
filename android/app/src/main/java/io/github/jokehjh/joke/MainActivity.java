@@ -3,6 +3,8 @@ package io.github.jokehjh.joke;
 import android.content.ComponentCallbacks2;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.webkit.RenderProcessGoneDetail;
@@ -74,6 +76,14 @@ public class MainActivity extends BridgeActivity {
         // 这里把系统那层回弹关掉。
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setBackgroundColor(0xFF04121B);
+        // 窗口这一层也跟着刷成湖底深色：WebView 和窗口之间只要有一两个像素没画满，
+        // 露出来的就是系统默认的浅色，屏幕上就是那圈「白边」。
+        getWindow().setBackgroundDrawable(new ColorDrawable(0xFF04121B));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // 全屏时系统会在系统栏后面自动加一层浅色保护色，那层也会从边缘透出来。
+            getWindow().setStatusBarContrastEnforced(false);
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -96,10 +106,10 @@ public class MainActivity extends BridgeActivity {
         PhoneFitCutout.apply(this);
         restoreAdaptiveLayout(webView);
         // 启动时窗口焦点和系统栏状态还会变一次，只应用一遍会被后面的 inset 恢复覆盖。
-        webView.postDelayed(() -> restoreAdaptiveLayout(webView), 500);
-        webView.postDelayed(() -> restoreAdaptiveLayout(webView), 1500);
-        webView.postDelayed(() -> PhoneFitCutout.apply(this), 500);
-        webView.postDelayed(() -> PhoneFitCutout.apply(this), 1500);
+        // 但这里原来排了 500 / 1500 两组共四次重套，每一次都会重设系统栏显隐、
+        // 顺带把 WebView 的 inset 改一遍，页面就在进软件的头两秒连着抽。
+        // 收敛成一次：等焦点和系统栏都稳定下来之后补一次就够。
+        webView.postDelayed(() -> restoreAdaptiveLayout(webView), 600);
     }
 
     @Override

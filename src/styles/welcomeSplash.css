@@ -33,7 +33,9 @@ html.hl-splash-active #root {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    backface-visibility: hidden;
+    /* 页面/窗口边缘偶尔会露出 1–2px 的浅色。这层静态外扩不参与动画，
+       直接把边缘多盖住几像素；退出时跟着整层一起消失。 */
+    box-shadow: 0 0 0 8px #04121b;
 }
 
 /* 底：一层不透明深湖渐变。主题、系统强制配色都改不动它。 */
@@ -245,42 +247,34 @@ html.hl-splash-active #root {
 
 /* ------------------------------------------------- 点「开始体验」后的一镜到底 */
 
-/* 洞的半径放到一个自定义属性上，keyframes 直接把它从 0 推到 58vmax。 */
-@property --hl-hole {
-    syntax: '<length>';
-    inherits: false;
-    initial-value: 0px;
-}
-
+/* 之前这里是用 mask 挖一个洞：每帧都要把 1260×2800 的整层重新画一遍，
+   安卓 WebView 不会把这种动画交给合成器，于是从开屏进软件时整页一抽一抽。
+   现在改成两层纯合成的东西：
+   1. 两道水环从图标位置推出去（只有 transform / opacity）；
+   2. 开屏整层轻微放大 + 淡出（也只有 transform / opacity）。
+   视觉上还是「水面从中间荡开、画面化进软件」，但不再逐帧重绘画布。 */
 .hl-launch.is-opening {
-    -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) var(--hl-hole), rgba(0, 0, 0, 0.62) calc(var(--hl-hole) + 22px), #000 calc(var(--hl-hole) + 46px));
-    mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) var(--hl-hole), rgba(0, 0, 0, 0.62) calc(var(--hl-hole) + 22px), #000 calc(var(--hl-hole) + 46px));
-    animation: hl-open 820ms cubic-bezier(0.42, 0.12, 0.28, 1) 120ms both, hl-out 200ms linear 860ms both;
+    will-change: opacity, transform;
+    animation: hl-dissolve 620ms cubic-bezier(0.4, 0, 0.2, 1) 140ms both;
 }
 
-@keyframes hl-open {
-    0% { --hl-hole: 0vmax; }
-    100% { --hl-hole: 58vmax; }
-}
-
-/* 兜底：遮罩万一被老 WebView 忽略，最后两百毫秒也会整层淡掉，不留一条边。 */
-@keyframes hl-out {
-    from { opacity: 1; }
-    to { opacity: 0; }
+@keyframes hl-dissolve {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.04); }
 }
 
 .hl-launch.is-opening .hl-stage,
 .hl-launch.is-opening .hl-foot {
     opacity: 0;
-    transition: opacity 140ms linear;
+    transition: opacity 160ms linear;
 }
 
-/* 洞边那一圈水：两道很薄的环，从图标大小推出去。它在遮罩里面，会跟着洞一起长。 */
+/* 水环：从图标大小推到盖满屏幕，纯 transform。 */
 .hl-wave {
     position: absolute;
     left: 50%;
     top: 50%;
-    z-index: 1;
+    z-index: 3;
     pointer-events: none;
 }
 
@@ -292,19 +286,22 @@ html.hl-splash-active #root {
     height: 136px;
     margin: -68px 0 0 -68px;
     border-radius: 50%;
-    border: 1px solid rgba(178, 244, 255, 0.46);
-    opacity: 0.8;
-    animation: hl-wave 860ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+    border: 1px solid rgba(178, 244, 255, 0.5);
+    box-shadow: 0 0 22px rgba(120, 220, 250, 0.18);
+    opacity: 0.85;
+    will-change: transform, opacity;
+    animation: hl-wave 700ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
 }
 
 .hl-wave span:nth-child(2) {
-    border-color: rgba(178, 244, 255, 0.26);
-    animation-delay: 110ms;
+    border-color: rgba(178, 244, 255, 0.28);
+    animation-delay: 90ms;
 }
 
 @keyframes hl-wave {
-    0% { transform: scale(0.94); opacity: 0.8; }
-    100% { transform: scale(6.2); opacity: 0; }
+    0% { transform: scale(0.92); opacity: 0.85; }
+    70% { opacity: 0.35; }
+    100% { transform: scale(8.6); opacity: 0; }
 }
 
 /* ----------------------------------------------------------- 降低动态效果 */
@@ -321,6 +318,15 @@ html.hl-splash-active #root {
 
 .hl-launch.is-quiet .hl-ring {
     display: none;
+}
+
+.hl-launch.is-quiet.is-opening {
+    animation: hl-fade-only 180ms linear both;
+}
+
+@keyframes hl-fade-only {
+    from { opacity: 1; }
+    to { opacity: 0; }
 }
 
 .hl-launch.is-quiet.is-opening .hl-stage,

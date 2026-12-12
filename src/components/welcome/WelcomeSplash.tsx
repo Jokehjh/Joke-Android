@@ -10,11 +10,11 @@ import '../../styles/welcomeSplash.css';
 // 点「开始体验」中间开出一个洞，洞沿着一圈水波涨到四角，露出下面的软件本体。
 
 const STORAGE_KEY = 'huanhu.welcome.version';
-// 和 welcomeSplash.css 里的时长对齐：先让文字退场，120ms 后水面从中间荡开，
-// 820ms 长到盖满整块屏幕（一镜到底），再多留 60ms 收尾。
-const REVEAL_DELAY_MS = 120;
-const REVEAL_MS = 820;
-const TAIL_MS = 60;
+// 和 welcomeSplash.css 里的时长对齐：先让文字退场，140ms 后水环推出去、整层溶解，
+// 620ms 走完，再多留 40ms 收尾。全部走合成层，不重绘整屏。
+const REVEAL_DELAY_MS = 140;
+const REVEAL_MS = 620;
+const TAIL_MS = 40;
 
 type Phase = 'enter' | 'leaving' | 'fading' | 'gone';
 
@@ -52,9 +52,7 @@ export const WelcomeSplash: React.FC = () => {
     }, []);
 
     const finish = useCallback(() => {
-        try {
-            localStorage.setItem(STORAGE_KEY, __APP_VERSION__);
-        } catch { /* 存不进去就下次再看一遍，不算错 */ }
+        // 存储已经在 start 里写过了：这里再写一次会在转场最卡的那一帧同步落盘。
         setPhase('gone');
     }, []);
 
