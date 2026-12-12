@@ -38,6 +38,7 @@ export type UpdateCheck =
 /** 按顺序试的清单地址：站点优先，仓库的 latest 发布兜底。 */
 const SOURCES = [
     'https://jokehjh.github.io/huanhu-site/update.json',
+    'https://cdn.jsdelivr.net/gh/Jokehjh/huanhu-site@main/update.json',
     'https://github.com/Jokehjh/Huanhu-Android/releases/latest/download/update.json',
 ];
 

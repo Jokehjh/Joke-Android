@@ -4,17 +4,23 @@ import { readReducedMotion } from '../../stores/useMotionSettingsStore';
 import '../../styles/welcomeSplash.css';
 
 // src/components/welcome/WelcomeSplash.tsx
-// 第一次打开、以及每次版本号变了（覆盖安装）时出现的开屏：图标从侧边弹到中间，
-// 名字和一行说明跟上，底部一颗「开始体验」。点了以后字先淡掉，再从屏幕中间扩散一圈波纹，
-// 波纹铺满就撤掉这层，底下就是应用本身。
+// 第一次打开、以及每次版本号变了（覆盖安装）时出现的开屏：
+// 背景是模糊流动的湖水，八道透明水流从四面八方聚到正中间，收成图标；
+// 图标落定后名字、说明、按钮依次浮现。点「开始体验」才从中间生成水圈，
+// 一圈水波向外扩散后进入应用——不点就停在这里，不会自己走。
 
 const STORAGE_KEY = 'huanhu.welcome.version';
-// 和 welcomeSplash.css 里的时长对齐：波纹 140ms 后起、620ms 铺满，接着整层淡出 220ms。
-const RIPPLE_DELAY_MS = 200;
-const RIPPLE_MS = 560;
-const FADE_OUT_MS = 220;
+// 和 welcomeSplash.css 里的时长对齐：水圈 60ms 后起、760ms 铺满，接着整层淡出 200ms。
+const RING_DELAY_MS = 60;
+const RING_MS = 760;
+const FADE_OUT_MS = 200;
 
 type Phase = 'enter' | 'leaving' | 'fading' | 'gone';
+
+/** 关键文字颜色直接写在元素上，避免被主题变量或系统强制配色冲淡。 */
+const INK = '#eafcff';
+const INK_SOFT = '#b8d9e6';
+const INK_FAINT = 'rgba(184, 217, 230, 0.62)';
 
 export const WelcomeSplash: React.FC = () => {
     const { t } = useTranslation();
@@ -72,9 +78,9 @@ export const WelcomeSplash: React.FC = () => {
             timers.current.push(window.setTimeout(finish, 240));
             return;
         }
-        // 波纹铺满之后整层再淡淡退掉，让下面的界面浮上来，而不是硬切。
-        timers.current.push(window.setTimeout(() => setPhase('fading'), RIPPLE_DELAY_MS + RIPPLE_MS));
-        timers.current.push(window.setTimeout(finish, RIPPLE_DELAY_MS + RIPPLE_MS + FADE_OUT_MS));
+        // 水圈扩散到边缘以后整层再淡淡退掉，让下面的界面浮上来，而不是硬切。
+        timers.current.push(window.setTimeout(() => setPhase('fading'), RING_DELAY_MS + RING_MS * 0.78));
+        timers.current.push(window.setTimeout(finish, RING_DELAY_MS + RING_MS + FADE_OUT_MS));
     }, [finish]);
 
     if (phase === 'gone') return null;
@@ -85,12 +91,24 @@ export const WelcomeSplash: React.FC = () => {
             role="dialog"
             aria-modal="true"
             aria-label={t('welcome.title')}
+            style={{ backgroundColor: '#04121b', color: INK }}
         >
-            {/* 背景：白底上三团慢慢漂的紫/粉光，纯 CSS，不占动画帧以外的资源 */}
+            {/* 背景：模糊流动的湖水，几道缓慢横移的水带 + 一层低透明水纹 */}
             <div className="jk-welcome-bg" aria-hidden>
-                <span className="jk-welcome-blob is-a" />
-                <span className="jk-welcome-blob is-b" />
-                <span className="jk-welcome-blob is-c" />
+                <span className="hh-flow is-a" />
+                <span className="hh-flow is-b" />
+                <span className="hh-flow is-c" />
+                <span className="hh-flow is-d" />
+                <span className="hh-grain" />
+            </div>
+
+            {/* 汇聚：八道透明水流从四周收向中心，外加两圈收缩的水涡 */}
+            <div className="hh-converge" aria-hidden>
+                {[0, 45, 90, 135, 180, 225, 270, 315].map((angle, index) => (
+                    <i key={angle} style={{ ['--a' as string]: `${angle}deg`, animationDelay: `${index * 40}ms` }} />
+                ))}
+                <span className="hh-vortex" />
+                <span className="hh-vortex is-late" />
             </div>
 
             <div className="jk-welcome-body">
@@ -98,8 +116,8 @@ export const WelcomeSplash: React.FC = () => {
                     <span className="jk-welcome-halo" aria-hidden />
                     <img src="/huanhu-icon.png" alt="" draggable={false} />
                 </div>
-                <h1 className="jk-welcome-title">幻湖</h1>
-                <p className="jk-welcome-tagline">{t('welcome.tagline')}</p>
+                <h1 className="jk-welcome-title" style={{ color: INK }}>幻湖</h1>
+                <p className="jk-welcome-tagline" style={{ color: INK_SOFT }}>{t('welcome.tagline')}</p>
             </div>
 
             <div className="jk-welcome-foot">
@@ -108,29 +126,29 @@ export const WelcomeSplash: React.FC = () => {
                     type="button"
                     className="jk-welcome-cta"
                     data-jk-press="none"
+                    style={{ color: INK }}
                     onPointerDown={pressDown}
                     onPointerUp={pressUp}
                     onPointerCancel={pressUp}
                     onPointerLeave={pressUp}
                     onAnimationEnd={(event) => {
-                        if (event.animationName === 'jk-welcome-cta-pop') cta.current?.classList.remove('is-pop');
+                        if (event.animationName === 'hh-welcome-cta-pop') cta.current?.classList.remove('is-pop');
                     }}
                     onClick={start}
                 >
                     <span className="jk-welcome-cta-label">{t('welcome.start')}</span>
                 </button>
-                <p className="jk-welcome-version">v{__APP_VERSION__}</p>
+                <p className="jk-welcome-version" style={{ color: INK_FAINT }}>v{__APP_VERSION__}</p>
             </div>
 
-            {/* 波纹：从图标中心那一圈先荡开一层浅的，实色随后把整页吃掉 */}
+            {/* 点下去才生成水圈：两圈透明水波从中间荡开，吃掉整页后进软件 */}
             {phase !== 'enter' && !reduced.current ? (
-                <>
-                    <span className="jk-welcome-wave" aria-hidden />
-                    <span className="jk-welcome-ripple" aria-hidden />
-                </>
+                <div className="hh-burst" aria-hidden>
+                    <span className="hh-ring is-one" />
+                    <span className="hh-ring is-two" />
+                    <span className="hh-fill" />
+                </div>
             ) : null}
         </div>
     );
 };
-
-export default WelcomeSplash;
