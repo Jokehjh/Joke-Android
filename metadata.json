@@ -1,6 +1,6 @@
 {
-  "name": "Joke",
-  "description": "Joke：基于 Folia 的 Android 音乐播放器二次开发版本",
+  "name": "幻湖",
+  "description": "幻湖：基于 Folia 的 Android 音乐播放器二次开发版本",
   "requestFramePermissions": [],
-  "short_name": "Joke"
+  "short_name": "幻湖"
 }

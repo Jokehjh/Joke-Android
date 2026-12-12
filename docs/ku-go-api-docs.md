@@ -223,7 +223,7 @@ $ set HOST=127.0.0.1 && npm run dev
 !> 如果是跨域请求 , 请在所有请求带上 xhrFields: { withCredentials: true } (axios 为 withCredentials: true, Fetch API 为 fetch(url, { credentials:
 'include' })), 或直接手动传入 cookie。
 
-!> 以下一句是第三方项目 KuGouMusicApi 文档的原文引用，特指该项目，不构成本仓库（Joke / AGPL-3.0）授权的任何限制。
+!> 以下一句是第三方项目 KuGouMusicApi 文档的原文引用，特指该项目，不构成本仓库（幻湖 / AGPL-3.0）授权的任何限制。
 !> 原文：本项目仅供学习使用,请尊重版权，请勿利用此项目从事商业行为或进行破坏版权行为
 
 !> 文档可能会有缓存 , 如果文档版本和 github 上的版本不一致,请清除缓存再查看
