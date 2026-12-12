@@ -23,6 +23,20 @@ const TILE_CENTER = { x: 212 + 24 + 100, y: 130 + 100 };
 /** 标题前面那个记号的大小。 */
 const LEAD = 24;
 
+/** 手机横过来、屏幕很矮：窗口跟着缩，内容才放得下。竖屏与常规窗口不看这个。 */
+const SHORT_LANDSCAPE = '(orientation: landscape) and (max-height: 600px)';
+
+const useShortLandscape = (): boolean => {
+    const [short, setShort] = useState(() => window.matchMedia(SHORT_LANDSCAPE).matches);
+    useEffect(() => {
+        const media = window.matchMedia(SHORT_LANDSCAPE);
+        const read = () => setShort(media.matches);
+        media.addEventListener('change', read);
+        return () => media.removeEventListener('change', read);
+    }, []);
+    return short;
+};
+
 const useNarrow = (): boolean => {
     const query = `(max-width: ${WIDTH + 2 * MARGIN - 1}px)`;
     const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches);
@@ -113,7 +127,9 @@ type LoginWindowProps = {
 export const LoginWindow: React.FC<LoginWindowProps> = ({
     isOpen, onClose, title, closeTip, providerId, providerLabel, rings, column, tile, message, below, origin = null, overlay, quiet = false, leavesThrough = false,
 }) => {
-    const narrow = useNarrow();
+    const short = useShortLandscape();
+    // 横屏矮屏走宽版面：左边那一列竖着放平台，比把平台横到顶上省一截高度，二维码才整块露得出来。
+    const narrow = useNarrow() && !short;
     const still = useKitReducedMotion();
     const mark = providerId ? platformMarkOf(providerId, providerLabel) : null;
     // 这个平台的颜色，和画在它上面的字的颜色。
@@ -136,6 +152,7 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
                 quiet={quiet}
                 leave={leavesThrough ? 'through' : undefined}
                 ponderId="sign-in"
+                phoneFitKind="login"
                 titleLead={providerId ? (
                     <span ref={arrival.leadRef} className="inline-flex" style={arrival.onTheWay ? { opacity: 0 } : undefined}>
                         <PlatformMark providerId={providerId} label={providerLabel} size={LEAD} />
@@ -162,7 +179,7 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
                 )}
                 overlay={overlay && <div className="absolute inset-0" style={colour}>{overlay(narrow)}</div>}
             >
-                <div style={colour} data-login-still={still || undefined} className={narrow ? 'flex flex-col gap-4' : 'pb-1 pt-[70px]'}>
+                <div style={colour} data-login-still={still || undefined} className={narrow ? 'flex flex-col gap-4' : (short ? 'pb-0 pt-3' : 'pb-1 pt-[70px]')}>
                     {narrow && <div className={`-mx-2 ${fades}`}>{column('row')}</div>}
                     <div className={narrow ? 'flex flex-col items-center gap-4' : 'flex gap-6'}>
                         {tile}
