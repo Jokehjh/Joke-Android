@@ -373,7 +373,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
     const settingsButton = (
         <button
             onClick={() => onOpenSettings?.('help')}
-            className={`relative flex shrink-0 items-center gap-1.5 rounded-full p-2 transition-all hover:bg-white/10 ${isCompact ? '' : 'ml-4'} ${showUpdateIndicator
+            className={`pointer-events-auto relative flex shrink-0 items-center gap-1.5 rounded-full p-2 transition-all hover:bg-white/10 ${isCompact ? '' : 'ml-4'} ${showUpdateIndicator
                     ? 'opacity-90 hover:opacity-100'
                     : 'opacity-40 hover:opacity-100'
                 }`}
@@ -398,7 +398,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
             aria-label={t('home.searchButton')}
             aria-expanded={isCompactSearchOpen}
             data-testid="home-search-toggle"
-            className={`relative flex shrink-0 items-center justify-center rounded-full p-2 transition-all hover:bg-white/10 ${isSearchingActive ? 'opacity-90' : 'opacity-40 hover:opacity-100'}`}
+            className={`pointer-events-auto relative flex shrink-0 items-center justify-center rounded-full p-2 transition-all hover:bg-white/10 ${isSearchingActive ? 'opacity-90' : 'opacity-40 hover:opacity-100'}`}
         >
             {isSearchingActive
                 ? <Loader2 size={20} className="animate-spin" style={{ color: 'var(--text-primary)' }} />
@@ -414,7 +414,10 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
         >
 
             {/* Main Header Container (Fades out when sliding/interacting) */}
-            <div className="transition-opacity duration-300 ease-in-out z-20 opacity-100 select-none">
+            {/* pointer-events-none：横屏时二级页签被提到页头这一带，页头是一条整块的透明层，会把落在
+                它上面的点击全吞掉（页签看着在那儿，点着没反应）。所以这一层只画不挡，真正要点的
+                按钮各自 pointer-events-auto。 */}
+            <div className="pointer-events-none transition-opacity duration-300 ease-in-out z-20 opacity-100 select-none">
                 {/* 页头是道推拉门：紧凑档点开搜索时，整排按钮向左滑出，搜索框从右边滑进来占满整条页头；
                     收起时两边各自滑回。进出都只做 transform——不给祖先加 opacity 或 filter，那会把
                     backdrop-filter 的取样根截断在容器里。这一层横着裁切：滑出去的两层由它收掉，
@@ -448,7 +451,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                             >
                                 <button
                                     onClick={() => setScanDetailsExpanded(prev => !prev)}
-                                    className="relative rounded-full p-px transition-all"
+                                    className="pointer-events-auto relative rounded-full p-px transition-all"
                                     style={{
                                         background: `conic-gradient(from -90deg, ${isDaylight ? (theme?.accentColor || 'rgba(17,24,39,0.92)') : 'rgba(255,255,255,0.98)'} 0deg ${scanProgressPercent * 3.6}deg, ${isDaylight ? 'rgba(24,24,27,0.16)' : 'rgba(255,255,255,0.14)'} ${scanProgressPercent * 3.6}deg 360deg)`,
                                         borderRadius: '999px'
@@ -470,7 +473,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                                             initial={{ opacity: 0, y: -6 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: -6 }}
-                                            className={`absolute left-0 top-full mt-2 w-72 p-4 rounded-2xl border backdrop-blur-xl shadow-xl ${isDaylight ? 'bg-white/85 border-black/10 text-zinc-800' : 'bg-black/60 border-white/10 text-zinc-100'
+                                            className={`pointer-events-auto absolute left-0 top-full mt-2 w-72 p-4 rounded-2xl border backdrop-blur-xl shadow-xl ${isDaylight ? 'bg-white/85 border-black/10 text-zinc-800' : 'bg-black/60 border-white/10 text-zinc-100'
                                                 }`}
                                         >
                                             <div className="text-sm font-semibold truncate">
@@ -501,7 +504,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
 
                     {/* Center：桌面档是首页两级页签的一级那一排（Grid3DHomeTabs）。紧凑档页头正中不再放当前页签的名字——
                         那颗三杠菜单连同它下面那张「幻湖 / 网易云 / 本地」的卡一起删了，中间空着，两侧的按钮各自靠边。 */}
-                    <div className="flex shrink-0 justify-center">
+                    <div className={`flex shrink-0 justify-center ${isCompact ? '' : 'pointer-events-auto'}`}>
                         {!isCompact && (
                             <Grid3DHomeTabs
                                 groups={homeGroups}
@@ -522,7 +525,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                         <form
                             onSubmit={handleSearch}
                             data-home-search-layer
-                            className="relative w-full transition-all md:w-56 focus-within:md:w-72"
+                            className="pointer-events-auto relative w-full transition-all md:w-56 focus-within:md:w-72"
                             onBlur={event => {
                                 // 焦点离开整块（连面板一起）才收起，点到面板里的标签不算离开。
                                 if (!event.currentTarget.contains(event.relatedTarget)) {
