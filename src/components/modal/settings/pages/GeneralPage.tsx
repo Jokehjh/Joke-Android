@@ -84,7 +84,7 @@ const GeneralPage: React.FC = () => {
 
     return (
         <>
-            <Group def={LANGUAGE} bare>
+            <Group def={LANGUAGE}>
                 <Row
                     option={O.language}
                     hint={languagePreference === 'system' ? t('options.appLanguageSystemHint', { language: resolvedLanguageLabel }) : undefined}

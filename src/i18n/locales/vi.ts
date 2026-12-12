@@ -3961,6 +3961,8 @@ export default {
     "settingsGroupApp": "Ứng dụng",
     "settingsGroupAdvanced": "Nâng cao",
     "settingsPageAppearance": "Giao diện & Chủ đề",
+    "settingsPageLookAndHome": "Giao diện & trang chủ",
+    "settingsPageSoundAndLyrics": "Âm thanh & lời bài hát",
     "settingsPagePlayer": "Trang phát nhạc",
     "settingsPageHome": "Trang chủ & Danh sách phát",
     "settingsPagePlayback": "Điều khiển phát lại",

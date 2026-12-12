@@ -57,19 +57,18 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
         id: 'interface',
         labelKey: 'options.settingsGroupInterface',
         sections: [
-            { id: 'appearance', icon: Contrast, labelKey: 'options.settingsPageAppearance' },
+            // 外观、播放条、主页与歌单合成一页：都只是「界面长什么样」（屿灵的排版：左侧少而清楚，右侧一路卡片）。
+            { id: 'appearance', icon: Contrast, labelKey: 'options.settingsPageLookAndHome' },
+            // 播放页与动画性能合成一页：看播放页的时候才谈得上帧率和动效。
             { id: 'player', icon: MonitorPlay, labelKey: 'options.settingsPagePlayer' },
-            { id: 'jokeBar', icon: PanelBottom, labelKey: 'options.settingsPageJokeBar' },
-            { id: 'home', icon: LayoutGrid, labelKey: 'options.settingsPageHome' },
-            { id: 'graphics', icon: Gauge, labelKey: 'options.settingsPageGraphics' },
         ],
     },
     {
         id: 'music',
         labelKey: 'options.settingsGroupMusic',
         sections: [
-            { id: 'playback', icon: PlayCircle, labelKey: 'options.settingsPagePlayback' },
-            { id: 'lyrics', icon: TextAlignStart, labelKey: 'options.settingsPageLyrics' },
+            // 播放控制与歌词合成一页：声音怎么放、词怎么显示。
+            { id: 'playback', icon: PlayCircle, labelKey: 'options.settingsPageSoundAndLyrics' },
             // Folium 2.0 (plan §5.3): every online source's state. The states live in the desktop main process.
             { id: 'sources', icon: Cable, labelKey: 'options.settingsPageSources', electronOnly: true },
         ],
@@ -101,6 +100,17 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
         ],
     },
 ];
+
+/** 有些页并进了另一页的侧栏项：旧 id（收藏过的分类、深链、命令）都落到并进去的那一项。 */
+export const SETTINGS_SECTION_ALIASES: Partial<Record<string, SettingsSectionId>> = {
+    jokeBar: 'appearance',
+    home: 'appearance',
+    graphics: 'player',
+    lyrics: 'playback',
+};
+
+/** The side-list item a section belongs to: itself, or the item its page was merged into. */
+export const navSectionOf = (section: SettingsSectionId): SettingsSectionId => SETTINGS_SECTION_ALIASES[section] ?? section;
 
 import { IS_ANDROID_WEBVIEW } from '../../../../utils/platform';
 

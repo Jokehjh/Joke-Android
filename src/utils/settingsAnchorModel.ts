@@ -21,24 +21,24 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     videoLayerSettings: { section: 'player' },
     labPlayerUi: { section: 'player' },
 
-    // pages/HomePage; the library UI is drawn only where there is more than one to choose from, and
-    // the Bravais group only while bravais is the one in effect.
-    librarySuite: { section: 'home' },
-    bravaisSettings: { section: 'home' },
-    homeTabsVisibility: { section: 'home' },
-    grid3dCardStyle: { section: 'home' },
-    rememberHomeCardPosition: { section: 'home' },
-    gridViewCardSettings: { section: 'home' },
+    // pages/HomePage, on the same screen as pages/AppearancePage now; the library UI is drawn only
+    // where there is more than one to choose from, and the Bravais group only while bravais is the one in effect.
+    librarySuite: { section: 'appearance' },
+    bravaisSettings: { section: 'appearance' },
+    homeTabsVisibility: { section: 'appearance' },
+    grid3dCardStyle: { section: 'appearance' },
+    rememberHomeCardPosition: { section: 'appearance' },
+    gridViewCardSettings: { section: 'appearance' },
 
-    // pages/LyricsPage
-    localLyricFormatOrder: { section: 'lyrics' },
+    // pages/LyricsPage, on the same screen as pages/PlaybackPage now
+    localLyricFormatOrder: { section: 'playback' },
 
     // pages/PlaybackPage, pages/LyricsPage, and the listening report on pages/IntegrationPage
     queueSettings: { section: 'playback' },
     transitionSettings: { section: 'playback' },
     replayGainSettings: { section: 'playback' },
     audioOutputSettings: { section: 'playback' },
-    lyrics: { section: 'lyrics' },
+    lyrics: { section: 'playback' },
     scrobbleSettings: { section: 'integration' },
 
     // pages/hifi/ on pages/PlaybackPage (desktop app only); the mpv output group only while mpv is the engine.
@@ -47,7 +47,6 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
 
     // pages/GeneralPage, and the pinned commands on pages/InteractionPage
     languageSettings: { section: 'general' },
-    ponderHints: { section: 'general' },
     pinnedCommands: { section: 'interaction' },
 
     // pages/GeneralPage (start-up and window)
@@ -81,11 +80,12 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     remoteLyrics: { section: 'remote' },
     alphaVideoExport: { section: 'remote' },
 
-    // pages/GraphicsPage; the render GPU row only in the Windows desktop app.
-    graphicsPerformance: { section: 'graphics' },
-    graphicsMotion: { section: 'graphics' },
-    gpuPreference: { section: 'graphics' },
-    lyricRenderScale: { section: 'graphics' },
+    // pages/GraphicsPage, on the same screen as pages/PlayerPage now; the render GPU row only in the
+    // Windows desktop app.
+    graphicsPerformance: { section: 'player' },
+    graphicsMotion: { section: 'player' },
+    gpuPreference: { section: 'player' },
+    lyricRenderScale: { section: 'player' },
 
     // pages/SourcesPage (desktop app only)
     sourceList: { section: 'sources' },

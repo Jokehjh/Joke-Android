@@ -3961,6 +3961,8 @@ export default {
     "settingsGroupApp": "App",
     "settingsGroupAdvanced": "Advanced",
     "settingsPageAppearance": "Appearance",
+    "settingsPageLookAndHome": "Looks & home",
+    "settingsPageSoundAndLyrics": "Sound & lyrics",
     "settingsPagePlayer": "Player page",
     "settingsPageHome": "Home & playlists",
     "settingsPagePlayback": "Playback",

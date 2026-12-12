@@ -92,7 +92,7 @@ const HomePage: React.FC = () => {
     return (
         <>
             {hasLibrarySuiteChoice() && (
-                <Group def={SUITE} bare>
+                <Group def={SUITE}>
                     <Row option={O.suite} note={t('options.librarySuiteDesc')}>
                         <Segmented
                             value={activeSuiteId}

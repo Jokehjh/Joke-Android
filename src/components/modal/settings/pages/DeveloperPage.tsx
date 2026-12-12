@@ -38,7 +38,7 @@ const DeveloperPage: React.FC = () => {
     ];
 
     return (
-        <Group def={MEMORY} bare>
+        <Group def={MEMORY}>
             <Row desktopOnly option={O.memoryMonitor} hint={t('options.memoryMonitorDesc')}>
                 <Keys keys={['Alt', 'Shift', 'M']} />
                 <Toggle checked={debug.memoryMonitorEnabled} onChange={enabled => void setDebugModuleState({ memoryMonitorEnabled: enabled })} />

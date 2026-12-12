@@ -55,7 +55,7 @@ const AppearancePage: React.FC = () => {
 
     return (
         <>
-            <Group def={LYRICS} bare>
+            <Group def={LYRICS}>
                 {nativeBlurEnabled && <Row notice={t('options.nativeBlurBackgroundNotice')} />}
                 <Row option={O.lyricsAnimation} hint={t('options.lyricsRendererDesc')} onClick={onOpenVisPlayground}>
                     <Value>{randomEnabled ? t('ui.visualizerRandom') : getVisualizerModeLabel(visualizerMode, t)}</Value>

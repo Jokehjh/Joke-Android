@@ -527,7 +527,7 @@ html[data-jk-native='true'] .bravais-seam::after {
     font-size: 12px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--jk-ink-3, #b4b4b9);
+    color: var(--st-t3, var(--jk-ink-3, #b4b4b9));
 }
 
 .jk-about-hero-figure {
@@ -537,21 +537,23 @@ html[data-jk-native='true'] .bravais-seam::after {
     font-weight: 600;
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
-    color: var(--jk-ink, #111113);
+    /* 设置窗口里读设置自己的墨色：网页构建没有 data-native-surface，--jk-* 会落到兜底色，
+       深色下就成了深字压深底。 */
+    color: var(--st-t1, var(--jk-ink, #111113));
 }
 
 .jk-about-hero-v {
     margin-right: 2px;
     font-size: 22px;
     font-weight: 500;
-    color: var(--jk-ink-3, #b4b4b9);
+    color: var(--st-t3, var(--jk-ink-3, #b4b4b9));
     vertical-align: 14px;
 }
 
 .jk-about-hero-caption {
     margin-top: 6px;
     font-size: 13.5px;
-    color: var(--jk-ink-2, #6e6e73);
+    color: var(--st-t2, var(--jk-ink-2, #6e6e73));
 }
 
 /* The wall painted its own opaque paper on top of the canvas gradient. */

@@ -41,7 +41,7 @@ const ModsPage: React.FC = () => {
 
     return (
         <>
-            <Group def={SYSTEM} bare>
+            <Group def={SYSTEM}>
                 <Row option={O.enabled} hint={t('options.enableModSystemDesc')} note={t('options.enableModSystemDescSub')}>
                     <Toggle checked={enabled} onChange={setEnabled} />
                 </Row>

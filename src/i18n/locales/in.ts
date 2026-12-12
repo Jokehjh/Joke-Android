@@ -3961,6 +3961,8 @@ export default {
     "settingsGroupApp": "Aplikasi",
     "settingsGroupAdvanced": "Lanjutan",
     "settingsPageAppearance": "Penampilan",
+    "settingsPageLookAndHome": "Tampilan & beranda",
+    "settingsPageSoundAndLyrics": "Suara & lirik",
     "settingsPagePlayer": "Halaman pemutar",
     "settingsPageHome": "Beranda & playlist",
     "settingsPagePlayback": "Pemutaran",

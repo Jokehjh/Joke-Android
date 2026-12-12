@@ -30,7 +30,7 @@ const AboutPage: React.FC = () => {
                 </div>
                 <div className="jk-about-hero-caption">{t('about.buildTypeValue')}</div>
             </div>
-            <Group def={BASIC} bare>
+            <Group def={BASIC}>
                 <Row label={t('about.version')}>
                     <span className="flex min-w-0 items-center gap-2">
                         <span className="min-w-0 select-text text-right font-mono text-xs text-[color:var(--st-t2)] [overflow-wrap:anywhere]">{VERSION_TEXT}</span>
@@ -45,7 +45,7 @@ const AboutPage: React.FC = () => {
                     <Value>{PACKAGE_NAME}</Value>
                 </Row>
             </Group>
-            <Group def={LEGAL} bare>
+            <Group def={LEGAL}>
                 <Row label={t('about.license')}>
                     <Value>{t('about.licenseValue')}</Value>
                 </Row>

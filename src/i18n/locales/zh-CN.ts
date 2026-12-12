@@ -3961,6 +3961,8 @@ export default {
     "settingsGroupApp": "应用",
     "settingsGroupAdvanced": "高级",
     "settingsPageAppearance": "外观",
+    "settingsPageLookAndHome": "界面与歌单",
+    "settingsPageSoundAndLyrics": "播放与歌词",
     "settingsPagePlayer": "播放页",
     "settingsPageHome": "主页与歌单",
     "settingsPagePlayback": "播放控制",
