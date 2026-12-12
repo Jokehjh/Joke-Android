@@ -10,6 +10,8 @@ import android.os.SystemClock;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebSettings;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.WebView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -67,6 +69,7 @@ public class MainActivity extends BridgeActivity {
             "onCreate"
         );
         installWebViewRendererGuard();
+        applyFullscreenWindow();
         WebView webView = getBridge().getWebView();
         WebSettings settings = webView.getSettings();
         settings.setMediaPlaybackRequiresUserGesture(false);
@@ -341,6 +344,43 @@ public class MainActivity extends BridgeActivity {
         if (webView != null) {
             webView.post(() -> restoreAdaptiveLayout(webView));
             webView.post(() -> PhoneFitCutout.apply(this));
+        }
+    }
+
+    /**
+     * 把窗口按「真全屏」来要：老式的 FLAG_FULLSCREEN + 四个 layout/hide 位，加上铺满挖孔区。
+     *
+     * 新版 edge-to-edge 接口（setDecorFitsSystemWindows）只是「内容不避让系统栏」，
+     * 窗口本身仍然算普通窗口；厂商 ROM 对这种窗口有可能按「卡片」来画（会留一圈描边、
+     * 四角切圆角）。FLAG_FULLSCREEN 是老接口，但它表达的是「这个窗口就要占满整块屏幕」，
+     * 厂商实现普遍认这一条，所以两套一起用，能把窗口真正顶到屏幕四边。
+     */
+    private void applyFullscreenWindow() {
+        try {
+            Window window = getWindow();
+            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                WindowManager.LayoutParams params = window.getAttributes();
+                // ALWAYS：连挖孔/刘海那块也归窗口，不再给系统留出安全区。
+                params.layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+                window.setAttributes(params);
+            }
+            View decor = window.getDecorView();
+            decor.setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            );
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.setStatusBarContrastEnforced(false);
+                window.setNavigationBarContrastEnforced(false);
+            }
+        } catch (Throwable error) {
+            android.util.Log.w("FoliaMainActivity", "apply fullscreen window failed", error);
         }
     }
 
