@@ -4,15 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="description" content="一个动态歌词播放器，支持 AI 主题生成" />
+    <meta name="description" content="幻湖，一个动态歌词播放器，支持 AI 主题生成" />
     <meta name="theme-color" content="#09090b" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Joke" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="apple-touch-icon" href="/icon.svg" />
-    <title>Joke</title>
+    <meta name="apple-mobile-web-app-title" content="幻湖" />
+    <link rel="icon" type="image/png" href="/huanhu-icon.png" />
+    <link rel="apple-touch-icon" href="/huanhu-touch-icon.png" />
+    <title>幻湖</title>
     <script src="/runtime-config.js"></script>
   <script type="importmap">
 {
@@ -34,19 +34,23 @@
 }
 </script>
     <!-- 首屏加载遮罩：内联样式，随 HTML 首帧一起绘制，不等 index.css 与 JS bundle。
-         只是一层与背景同色的纯色，没有字母、没有动画，免得启动时先看一段 J。
+         幻湖的启动：湖面一样的深色底，水波从图标后面一圈圈散开，图标落下，名字浮出。
          由 src/utils/appSplash.ts 在 React 挂载后淡出并移除。 -->
     <style>
       html,
       body {
-        background-color: #09090b;
+        background-color: #030b11;
       }
 
       #app-splash {
         position: fixed;
         inset: 0;
         z-index: 2147483000;
-        background-color: #09090b;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(120% 90% at 50% 40%, #0a2433 0%, #051722 46%, #030b11 100%);
+        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
         transition: opacity 320ms ease;
       }
 
@@ -54,10 +58,144 @@
         opacity: 0;
         pointer-events: none;
       }
+
+      #app-splash .hh-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+      }
+
+      #app-splash .hh-badge {
+        position: relative;
+        display: grid;
+        place-items: center;
+      }
+
+      /* 三圈水波，从图标下沿一圈圈推出去，错开时间，像湖面被点了一下。 */
+      #app-splash .hh-ripples {
+        position: absolute;
+        width: 150px;
+        height: 150px;
+        border-radius: 999px;
+      }
+
+      #app-splash .hh-ripples i {
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
+        border: 1px solid rgba(122, 226, 255, 0.34);
+        opacity: 0;
+        animation: hh-ripple 2800ms cubic-bezier(0.2, 0.7, 0.3, 1) 260ms infinite;
+      }
+
+      #app-splash .hh-ripples i:nth-child(2) {
+        animation-delay: 960ms;
+      }
+
+      #app-splash .hh-ripples i:nth-child(3) {
+        animation-delay: 1660ms;
+      }
+
+      #app-splash .hh-mark {
+        position: relative;
+        display: block;
+        width: clamp(84px, 23vw, 104px);
+        height: auto;
+        border-radius: 24%;
+        box-shadow: 0 18px 48px rgba(2, 32, 48, 0.7), 0 0 0 1px rgba(150, 236, 255, 0.14);
+        animation: hh-mark-in 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      #app-splash .hh-line {
+        width: 58px;
+        height: 1px;
+        background: linear-gradient(90deg, rgba(122, 226, 255, 0) 0%, rgba(122, 226, 255, 0.55) 50%, rgba(122, 226, 255, 0) 100%);
+        animation: hh-fade-in 520ms ease 380ms both;
+      }
+
+      #app-splash .hh-name {
+        font-size: clamp(14px, 3.6vw, 17px);
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: 0.42em;
+        text-indent: 0.42em;
+        color: rgba(228, 250, 255, 0.88);
+        animation: hh-name-in 560ms ease 380ms both;
+      }
+
+      @keyframes hh-mark-in {
+        0% {
+          opacity: 0;
+          transform: scale(0.84) translateY(10px);
+          filter: blur(8px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+          filter: blur(0);
+        }
+      }
+
+      @keyframes hh-name-in {
+        0% {
+          opacity: 0;
+          letter-spacing: 0.62em;
+        }
+        100% {
+          opacity: 1;
+          letter-spacing: 0.42em;
+        }
+      }
+
+      @keyframes hh-fade-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes hh-ripple {
+        0% {
+          transform: scale(0.52);
+          opacity: 0;
+        }
+        14% {
+          opacity: 0.9;
+        }
+        100% {
+          transform: scale(1.9);
+          opacity: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #app-splash .hh-mark,
+        #app-splash .hh-name,
+        #app-splash .hh-line {
+          animation: none;
+          opacity: 1;
+        }
+
+        #app-splash .hh-ripples {
+          display: none;
+        }
+      }
     </style>
 </head>
   <body>
-    <div id="app-splash" role="status" aria-live="polite" aria-label="Loading Joke"></div>
+    <div id="app-splash" role="status" aria-live="polite" aria-label="正在打开幻湖">
+      <div class="hh-wrap">
+        <div class="hh-badge">
+          <div class="hh-ripples" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img class="hh-mark" src="/huanhu-icon.png" alt="" draggable="false" />
+        </div>
+        <div class="hh-line" aria-hidden="true"></div>
+        <div class="hh-name">幻湖</div>
+      </div>
+    </div>
     <script>
       (function () {
         try {

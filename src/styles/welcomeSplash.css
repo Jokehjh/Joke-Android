@@ -1,6 +1,6 @@
 /* src/styles/welcomeSplash.css
-   Native 开屏：暖白画布 + 顶部冷雾 + 右上一点琥珀光，图标从左侧弹到中间，
-   点「开始体验」后字先散、按钮回弹，再从图标散开一圈琥珀波纹把整页吃掉。
+   幻湖开屏：深湖底色，一圈圈水波从图标后面推开，图标带光落下，名字浮现，
+   点「开始体验」后文字先散、按钮回弹，再从图标中心荡开一圈青色波纹把整页吃掉。
    只动 transform / opacity / filter，低端机上也不掉帧。 */
 
 .jk-welcome {
@@ -12,34 +12,33 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    /* 纸与墨都取自 tokens.css，浅深各一套；开屏是同一种语气的第一屏。 */
-    --wk-paper: var(--t-paper, #faf8f3);
-    --wk-ink: var(--t-ink, #1f1e1b);
-    --wk-ink-2: var(--t-secondary, #6b675f);
-    --wk-ink-3: var(--t-tertiary, #837e74);
-    --wk-accent: var(--t-accent, #c0623f);
-    --wk-on-accent: var(--t-on-accent, #fffdf8);
-    --wk-wash: var(--t-halo-ice, #dce8f5);
-    --wk-bloom: var(--t-glow, #f0c9a8);
-    background-color: var(--wk-paper);
+    /* 湖水的颜色：夜蓝底，青与绿作光。 */
+    --hh-deep: #030b11;
+    --hh-mid: #06202d;
+    --hh-glow: #7ae2ff;
+    --hh-mint: #79e6c0;
+    --hh-ink: rgba(228, 250, 255, 0.92);
+    --hh-ink-2: rgba(196, 226, 238, 0.68);
+    --hh-ink-3: rgba(170, 203, 216, 0.46);
+    background-color: var(--hh-deep);
     background-image:
-        radial-gradient(300px 240px at 88% 64px, color-mix(in srgb, var(--wk-bloom) 46%, transparent) 0%, transparent 72%),
-        linear-gradient(180deg, color-mix(in srgb, var(--wk-wash) 86%, transparent) 0%, transparent 46%),
-        linear-gradient(180deg, var(--wk-paper) 0%, var(--wk-paper) 100%);
-    color: var(--wk-ink);
+        radial-gradient(88% 62% at 50% 34%, color-mix(in srgb, var(--hh-glow) 16%, transparent) 0%, transparent 66%),
+        radial-gradient(70% 46% at 18% 76%, color-mix(in srgb, var(--hh-mint) 12%, transparent) 0%, transparent 70%),
+        linear-gradient(180deg, var(--hh-mid) 0%, var(--hh-deep) 58%, var(--hh-deep) 100%);
+    color: var(--hh-ink);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
     overscroll-behavior: contain;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    animation: jk-welcome-fade-in 300ms ease both;
+    animation: hh-welcome-fade-in 320ms ease both;
 }
 
-@keyframes jk-welcome-fade-in {
+@keyframes hh-welcome-fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
 }
 
-/* 背景两团很淡的光斑，白底上慢慢漂，给静止画面一点呼吸 */
+/* 背景：湖面深处两团很淡的呼吸光，慢慢漂 */
 .jk-welcome-bg {
     position: absolute;
     inset: -10%;
@@ -50,359 +49,299 @@
     position: absolute;
     display: block;
     border-radius: 50%;
-    filter: blur(64px);
-    opacity: 0.55;
+    filter: blur(70px);
+    opacity: 0.5;
     will-change: transform;
 }
 
 .jk-welcome-blob.is-a {
-    width: 54vmax;
-    height: 54vmax;
-    left: -20vmax;
-    top: -16vmax;
-    background: radial-gradient(circle at 40% 40%, rgba(174, 199, 214, 0.55), rgba(174, 199, 214, 0) 68%);
-    animation: jk-welcome-drift-a 21s ease-in-out infinite alternate;
+    width: 56vmax;
+    height: 56vmax;
+    left: -22vmax;
+    top: -18vmax;
+    background: radial-gradient(circle at 42% 42%, rgba(58, 176, 214, 0.34), rgba(58, 176, 214, 0) 68%);
+    animation: hh-welcome-drift-a 24s ease-in-out infinite alternate;
 }
 
 .jk-welcome-blob.is-b {
     width: 46vmax;
     height: 46vmax;
-    right: -16vmax;
-    top: 6vmax;
-    background: radial-gradient(circle at 50% 50%, rgba(242, 201, 122, 0.5), rgba(242, 201, 122, 0) 70%);
-    animation: jk-welcome-drift-b 25s ease-in-out infinite alternate;
+    right: -14vmax;
+    top: 10vmax;
+    background: radial-gradient(circle at 50% 50%, rgba(104, 226, 190, 0.26), rgba(104, 226, 190, 0) 70%);
+    animation: hh-welcome-drift-b 28s ease-in-out infinite alternate;
 }
 
 .jk-welcome-blob.is-c {
     width: 50vmax;
     height: 50vmax;
-    left: 4vmax;
-    bottom: -22vmax;
-    background: radial-gradient(circle at 50% 50%, rgba(247, 234, 215, 0.7), rgba(247, 234, 215, 0) 70%);
-    animation: jk-welcome-drift-c 29s ease-in-out infinite alternate;
+    left: 6vmax;
+    bottom: -24vmax;
+    background: radial-gradient(circle at 50% 50%, rgba(58, 132, 214, 0.24), rgba(58, 132, 214, 0) 70%);
+    animation: hh-welcome-drift-c 26s ease-in-out 1s infinite alternate;
 }
 
+@keyframes hh-welcome-drift-a {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(5vmax, 3vmax, 0) scale(1.08); }
+}
+
+@keyframes hh-welcome-drift-b {
+    from { transform: translate3d(0, 0, 0) scale(1.04); }
+    to { transform: translate3d(-4vmax, 4vmax, 0) scale(1); }
+}
+
+@keyframes hh-welcome-drift-c {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(3vmax, -3vmax, 0) scale(1.06); }
+}
+
+/* 主体：图标、名字、说明，一列居中 */
 .jk-welcome-body {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 22px;
     transform: translateY(-6vh);
-    will-change: transform, opacity;
 }
 
 .jk-welcome-icon {
     position: relative;
-    width: clamp(92px, 28vw, 124px);
+    display: grid;
+    place-items: center;
+    width: clamp(104px, 30vw, 132px);
     aspect-ratio: 1;
-    border-radius: 26%;
-    box-shadow:
-        0 24px 44px -20px rgba(60, 44, 20, 0.42),
-        0 4px 12px -6px rgba(60, 44, 20, 0.24),
-        inset 0 0 0 0.5px rgba(255, 255, 255, 0.5);
-    animation: jk-welcome-icon-in 960ms cubic-bezier(0.38, 0.04, 0.14, 1) both;
-    will-change: transform, opacity;
+    animation: hh-welcome-mark-in 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.jk-welcome-icon img,
 .jk-welcome-icon svg {
-    display: block;
+    position: relative;
     width: 100%;
     height: 100%;
-    border-radius: 26%;
+    border-radius: 24%;
+    box-shadow:
+        0 26px 60px rgba(1, 24, 36, 0.72),
+        0 0 0 1px rgba(150, 236, 255, 0.16);
+    object-fit: cover;
 }
 
-/* 图标后面那圈光：进完场才开始慢慢呼吸 */
+/* 光晕：图标背后一团青色，慢慢呼吸 */
 .jk-welcome-halo {
     position: absolute;
-    inset: -40%;
+    inset: -34%;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(242, 201, 122, 0.5), rgba(242, 201, 122, 0) 66%);
+    background: radial-gradient(circle, rgba(122, 226, 255, 0.34) 0%, rgba(122, 226, 255, 0) 68%);
     opacity: 0;
-    animation: jk-welcome-halo-in 620ms ease 820ms forwards, jk-welcome-halo-pulse 4.6s ease-in-out 1.5s infinite;
+    animation: hh-welcome-halo-in 700ms ease 180ms forwards, hh-welcome-halo-pulse 5.2s ease-in-out 1s infinite;
+}
+
+/* 三圈水波，错开推出去 */
+.jk-welcome-icon::before,
+.jk-welcome-icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(122, 226, 255, 0.36);
+    opacity: 0;
+    animation: hh-welcome-ring 3000ms cubic-bezier(0.2, 0.7, 0.3, 1) 240ms infinite;
     pointer-events: none;
 }
 
+.jk-welcome-icon::after {
+    animation-delay: 1240ms;
+}
+
 .jk-welcome-title {
-    margin: 30px 0 0;
-    font-size: 34px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    margin: 0;
+    font-size: clamp(24px, 7vw, 31px);
+    font-weight: 600;
     line-height: 1.1;
-    color: var(--wk-ink);
-    opacity: 0;
-    animation: jk-welcome-rise 560ms cubic-bezier(0.22, 0.9, 0.28, 1) 560ms forwards;
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+    color: var(--hh-ink);
+    text-shadow: 0 2px 24px rgba(90, 206, 255, 0.28);
+    animation: hh-welcome-title-in 620ms ease 360ms both;
 }
 
 .jk-welcome-tagline {
-    margin: 10px 0 0;
-    max-width: 76vw;
+    margin: 0;
+    max-width: 78vw;
+    font-size: 13px;
+    line-height: 20px;
     text-align: center;
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--wk-ink-2);
-    opacity: 0;
-    animation: jk-welcome-rise 560ms cubic-bezier(0.22, 0.9, 0.28, 1) 680ms forwards;
+    color: var(--hh-ink-2);
+    animation: hh-welcome-title-in 620ms ease 500ms both;
 }
 
 .jk-welcome-foot {
     position: absolute;
-    z-index: 1;
     left: 0;
     right: 0;
-    bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+    bottom: max(38px, env(safe-area-inset-bottom, 0px));
+    z-index: 3;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    padding: 0 20px;
-    opacity: 0;
-    animation: jk-welcome-rise 620ms cubic-bezier(0.22, 0.9, 0.28, 1) 840ms forwards;
+    gap: 14px;
+    padding: 0 24px;
+    animation: hh-welcome-title-in 620ms ease 620ms both;
 }
 
-/* 主按钮：琥珀光填充 + 墨色字，50pt 胶囊，左右 20pt */
 .jk-welcome-cta {
     position: relative;
-    width: min(330px, 100%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 188px;
     height: 50px;
-    border: 0;
+    padding: 0 34px;
+    border: 1px solid rgba(150, 236, 255, 0.26);
     border-radius: 999px;
-    background: var(--wk-accent);
-    color: var(--wk-on-accent);
-    font-size: 17px;
+    background: linear-gradient(180deg, rgba(122, 226, 255, 0.22) 0%, rgba(58, 150, 200, 0.18) 100%);
+    color: #eafaff;
+    font-size: 15px;
     font-weight: 600;
-    letter-spacing: 0;
-    cursor: pointer;
-    box-shadow:
-        0 12px 26px -16px rgba(60, 44, 20, 0.55),
-        inset 0 0.5px 0 rgba(255, 255, 255, 0.6);
-    transform-origin: 50% 60%;
-    transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 180ms ease, opacity 220ms ease;
+    letter-spacing: 0.06em;
+    box-shadow: 0 12px 34px rgba(3, 40, 58, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, opacity 220ms ease;
 }
 
-/* 按下：收得比全局按压更深一点，手指能明确感觉到「按到了」 */
 .jk-welcome-cta.is-press,
 .jk-welcome-cta:active {
-    transform: scale(0.942);
-    box-shadow:
-        0 6px 14px -14px rgba(60, 44, 20, 0.5),
-        inset 0 0.5px 0 rgba(255, 255, 255, 0.5);
+    transform: scale(0.94);
+    box-shadow: 0 6px 18px rgba(3, 40, 58, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
-/* 松手：一次果冻，先弹过头再收回来，跟图标进场的节奏对上 */
 .jk-welcome-cta.is-pop {
-    animation: jk-welcome-cta-pop 520ms cubic-bezier(0.22, 0.72, 0.24, 1) both;
+    animation: hh-welcome-cta-pop 520ms cubic-bezier(0.22, 0.72, 0.24, 1) both;
 }
 
-@keyframes jk-welcome-cta-pop {
-    0% { transform: scale(0.942); }
-    34% { transform: scale(1.052); }
-    56% { transform: scale(0.978); }
-    76% { transform: scale(1.014); }
-    90% { transform: scale(0.995); }
+@keyframes hh-welcome-cta-pop {
+    0% { transform: scale(0.94); }
+    38% { transform: scale(1.055); }
+    62% { transform: scale(0.986); }
     100% { transform: scale(1); }
 }
 
 .jk-welcome-cta:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--wk-accent) 70%, transparent);
+    outline: 2px solid rgba(150, 236, 255, 0.7);
     outline-offset: 3px;
 }
 
 .jk-welcome-cta-label {
-    display: inline-block;
-    will-change: transform, opacity;
+    transition: opacity 320ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .jk-welcome-version {
     margin: 0;
-    font-size: 12px;
-    letter-spacing: 0.02em;
-    color: var(--wk-ink-3);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--hh-ink-3);
     font-variant-numeric: tabular-nums;
 }
 
-/* 点下去：字先淡掉，胶囊跟着散，然后波纹接管 */
-.jk-welcome.is-leaving .jk-welcome-cta-label {
-    animation: jk-welcome-label-out 180ms ease forwards;
+/* 点下去：字先散、按钮收起 */
+.jk-welcome.is-leaving .jk-welcome-cta-label,
+.jk-welcome.is-leaving .jk-welcome-title,
+.jk-welcome.is-leaving .jk-welcome-tagline,
+.jk-welcome.is-leaving .jk-welcome-version {
+    opacity: 0;
+    transform: translateY(6px);
 }
 
 .jk-welcome.is-leaving .jk-welcome-cta {
-    opacity: 0;
-    transform: scale(0.955);
-    pointer-events: none;
-    transition: opacity 220ms ease 140ms, transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1) 140ms;
+    transform: scale(0.96);
+    opacity: 0.55;
 }
 
-.jk-welcome.is-leaving .jk-welcome-version {
-    opacity: 0;
-    transition: opacity 160ms ease;
-}
-
-.jk-welcome.is-fading {
-    animation: none;
-    opacity: 0;
-    transition: opacity 220ms ease;
-    pointer-events: none;
-}
-
-.jk-welcome.is-leaving .jk-welcome-body {
-    animation: jk-welcome-body-out 460ms cubic-bezier(0.4, 0, 0.7, 1) 240ms forwards;
-}
-
-/* 领先半步的暖色波：先荡开一层浅的，实色随后把整页吃掉 */
-.jk-welcome-wave {
-    position: absolute;
-    left: 50%;
-    top: calc(50% - 6vh);
-    width: 140vmax;
-    height: 140vmax;
-    margin-left: -70vmax;
-    margin-top: -70vmax;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 50%,
-        rgba(242, 201, 122, 0) 48%,
-        rgba(242, 201, 122, 0.55) 62%,
-        rgba(233, 180, 92, 0.28) 72%,
-        rgba(242, 201, 122, 0) 82%);
-    z-index: 2;
-    transform: scale(0);
-    opacity: 0;
-    animation: jk-welcome-wave 760ms cubic-bezier(0.24, 0.7, 0.3, 1) 120ms forwards;
-    will-change: transform, opacity;
-    pointer-events: none;
-}
-
-@keyframes jk-welcome-wave {
-    0% { transform: scale(0.02); opacity: 0; }
-    18% { opacity: 0.95; }
-    100% { transform: scale(1.06); opacity: 0; }
-}
-
+/* 从图标中心荡开的一圈实色水波，铺满整页 */
+.jk-welcome-wave,
 .jk-welcome-ripple {
     position: absolute;
     left: 50%;
-    top: calc(50% - 6vh);
-    width: 140vmax;
-    height: 140vmax;
-    margin-left: -70vmax;
-    margin-top: -70vmax;
+    top: 50%;
+    z-index: 4;
+    display: block;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
     border-radius: 50%;
-    background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--wk-accent) 20%, var(--wk-paper)) 0%, color-mix(in srgb, var(--wk-accent) 78%, var(--wk-paper)) 46%, var(--wk-accent) 100%);
-    box-shadow:
-        0 0 90px rgba(242, 201, 122, 0.6),
-        inset 0 0 0 8px rgba(255, 255, 255, 0.24);
-    z-index: 3;
-    transform: scale(0);
-    animation: jk-welcome-ripple 560ms cubic-bezier(0.3, 0.75, 0.35, 1) 200ms forwards;
-    will-change: transform;
     pointer-events: none;
 }
 
-/* 关掉动效时：不飞图标、不扩散，只留一次干净的淡出 */
-.jk-welcome.is-quiet .jk-welcome-icon,
-.jk-welcome.is-quiet .jk-welcome-title,
-.jk-welcome.is-quiet .jk-welcome-tagline,
-.jk-welcome.is-quiet .jk-welcome-foot,
-.jk-welcome.is-quiet .jk-welcome-halo,
-.jk-welcome.is-quiet .jk-welcome-blob {
-    animation: none;
-    opacity: 1;
+.jk-welcome-wave {
+    border: 2px solid rgba(122, 226, 255, 0.65);
+    animation: hh-welcome-wave 560ms cubic-bezier(0.22, 0.68, 0.24, 1) both;
 }
 
-.jk-welcome.is-quiet.is-leaving {
-    animation: none;
+.jk-welcome-ripple {
+    background: radial-gradient(circle, rgba(8, 46, 64, 0.98) 0%, rgba(3, 20, 30, 0.98) 70%);
+    animation: hh-welcome-ripple 560ms cubic-bezier(0.22, 0.68, 0.24, 1) 200ms both;
+}
+
+@keyframes hh-welcome-wave {
+    0% { transform: scale(1); opacity: 0.9; }
+    100% { transform: scale(52); opacity: 0; }
+}
+
+@keyframes hh-welcome-ripple {
+    0% { transform: scale(1); opacity: 0; }
+    18% { opacity: 1; }
+    100% { transform: scale(160); opacity: 1; }
+}
+
+.jk-welcome.is-fading {
     opacity: 0;
-    transition: opacity 240ms ease;
+    transition: opacity 220ms ease;
 }
 
-@keyframes jk-welcome-icon-in {
+/* 图标落下：从略小、略糊的地方浮上来 */
+@keyframes hh-welcome-mark-in {
     0% {
         opacity: 0;
-        transform: translate3d(-54vw, 8vh, 0) rotate(-15deg) scale(0.42);
-    }
-    58% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) rotate(3deg) scale(1.07);
-    }
-    76% {
-        transform: translate3d(0, 0, 0) rotate(-1.4deg) scale(0.972);
-    }
-    90% {
-        transform: translate3d(0, 0, 0) rotate(0.5deg) scale(1.012);
+        transform: translateY(14px) scale(0.86);
+        filter: blur(10px);
     }
     100% {
         opacity: 1;
-        transform: translate3d(0, 0, 0) rotate(0) scale(1);
+        transform: translateY(0) scale(1);
+        filter: blur(0);
     }
 }
 
-@keyframes jk-welcome-rise {
-    from {
-        opacity: 0;
-        transform: translate3d(0, 12px, 0);
-    }
-    to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-    }
+@keyframes hh-welcome-halo-in {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
 }
 
-@keyframes jk-welcome-halo-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
+@keyframes hh-welcome-halo-pulse {
+    0%, 100% { opacity: 0.75; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.06); }
 }
 
-@keyframes jk-welcome-halo-pulse {
-    0%, 100% { transform: scale(1); opacity: 0.9; }
-    50% { transform: scale(1.12); opacity: 0.55; }
+@keyframes hh-welcome-ring {
+    0% { transform: scale(0.92); opacity: 0; }
+    18% { opacity: 0.5; }
+    100% { transform: scale(1.62); opacity: 0; }
 }
 
-@keyframes jk-welcome-label-out {
-    from { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
-    to { opacity: 0; transform: translate3d(0, 3px, 0); filter: blur(3px); }
+@keyframes hh-welcome-title-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes jk-welcome-body-out {
-    0% { opacity: 1; transform: translateY(-6vh) scale(1); }
-    100% { opacity: 0; transform: translateY(-6vh) scale(1.12); }
+/* 减弱动态：不漂、不荡，只留静态一屏 */
+.jk-welcome.is-quiet *,
+.jk-welcome.is-quiet *::before,
+.jk-welcome.is-quiet *::after {
+    animation: none !important;
+    transition: none !important;
 }
 
-@keyframes jk-welcome-ripple {
-    0% { transform: scale(0); }
-    100% { transform: scale(1); }
-}
-
-@keyframes jk-welcome-drift-a {
-    from { transform: translate3d(0, 0, 0) scale(1); }
-    to { transform: translate3d(7vmax, 5vmax, 0) scale(1.08); }
-}
-
-@keyframes jk-welcome-drift-b {
-    from { transform: translate3d(0, 0, 0) scale(1.04); }
-    to { transform: translate3d(-6vmax, 6vmax, 0) scale(0.96); }
-}
-
-@keyframes jk-welcome-drift-c {
-    from { transform: translate3d(0, 0, 0) scale(0.98); }
-    to { transform: translate3d(5vmax, -7vmax, 0) scale(1.06); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .jk-welcome-blob,
-    .jk-welcome-halo {
-        animation: none;
-        opacity: 1;
-    }
-}
-
-/* 深色下同一屏：近黑的纸、余烬色的按钮，字仍是墨白，不打光也不压暗。 */
-html[data-native-surface='dark'] .jk-welcome {
-    --wk-paper: var(--t-paper, #141319);
-    --wk-ink: var(--t-ink, #f2eee6);
-    --wk-ink-2: var(--t-secondary, #a8a29a);
-    --wk-ink-3: var(--t-tertiary, #827c73);
-    --wk-accent: var(--t-accent, #e9a07c);
-    --wk-on-accent: var(--t-on-accent, #1a1614);
-    --wk-wash: var(--t-halo-ice, #1c2733);
-    --wk-bloom: var(--t-glow, #f0c4a6);
+.jk-welcome.is-quiet .jk-welcome-halo {
+    opacity: 0.85;
 }

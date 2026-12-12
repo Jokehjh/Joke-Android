@@ -50,10 +50,10 @@ const AboutPage: React.FC = () => {
                     <Value>{t('about.licenseValue')}</Value>
                 </Row>
                 <Row label={t('about.sourceCode')}>
-                    <Link href="https://github.com/Jokehjh/Joke-Android">{t('about.sourceCodeValue')}</Link>
+                    <Link href="https://github.com/Jokehjh/Huanhu-Android">{t('about.sourceCodeValue')}</Link>
                 </Row>
                 <Row label={t('about.licenseFull')}>
-                    <Link href="https://github.com/Jokehjh/Joke-Android/blob/main/LICENSE">{t('about.licenseFullValue')}</Link>
+                    <Link href="https://github.com/Jokehjh/Huanhu-Android/blob/main/LICENSE">{t('about.licenseFullValue')}</Link>
                 </Row>
                 <Row sub notice={t('about.licenseNote')} />
                 <Row sub

@@ -3,5 +3,5 @@
     <!-- Matches capacitor.config.json backgroundColor so an exposed window
          area on tablets never shows the platform default white. -->
     <color name="foliaWindowBackground">#09090B</color>
-    <color name="foliaLaunchBackground">#FAF8F3</color>
+    <color name="foliaLaunchBackground">#030B11</color>
 </resources>

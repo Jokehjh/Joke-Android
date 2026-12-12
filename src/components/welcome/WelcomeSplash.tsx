@@ -8,27 +8,13 @@ import '../../styles/welcomeSplash.css';
 // 名字和一行说明跟上，底部一颗「开始体验」。点了以后字先淡掉，再从屏幕中间扩散一圈波纹，
 // 波纹铺满就撤掉这层，底下就是应用本身。
 
-const STORAGE_KEY = 'joke.welcome.version';
+const STORAGE_KEY = 'huanhu.welcome.version';
 // 和 welcomeSplash.css 里的时长对齐：波纹 140ms 后起、620ms 铺满，接着整层淡出 220ms。
 const RIPPLE_DELAY_MS = 200;
 const RIPPLE_MS = 560;
 const FADE_OUT_MS = 220;
 
 type Phase = 'enter' | 'leaving' | 'fading' | 'gone';
-
-const JokeMark: React.FC = () => (
-    <svg viewBox="0 0 512 512" width="100%" height="100%" aria-hidden>
-        <defs>
-            <linearGradient id="jk-welcome-mark" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#2b1a3d" />
-                <stop offset="1" stopColor="#0b0610" />
-            </linearGradient>
-        </defs>
-        <rect width="512" height="512" rx="112" fill="url(#jk-welcome-mark)" />
-        <path d="M150 132 h96 v212 a96 96 0 0 0 96 96 h76 v84 h-84 a180 180 0 0 1 -184 -184 z" fill="#f4ecff" opacity="0.94" />
-        <circle cx="330" cy="160" r="26" fill="#b98cff" />
-    </svg>
-);
 
 export const WelcomeSplash: React.FC = () => {
     const { t } = useTranslation();
@@ -110,9 +96,9 @@ export const WelcomeSplash: React.FC = () => {
             <div className="jk-welcome-body">
                 <div className="jk-welcome-icon">
                     <span className="jk-welcome-halo" aria-hidden />
-                    <JokeMark />
+                    <img src="/huanhu-icon.png" alt="" draggable={false} />
                 </div>
-                <h1 className="jk-welcome-title">Joke</h1>
+                <h1 className="jk-welcome-title">幻湖</h1>
                 <p className="jk-welcome-tagline">{t('welcome.tagline')}</p>
             </div>
 

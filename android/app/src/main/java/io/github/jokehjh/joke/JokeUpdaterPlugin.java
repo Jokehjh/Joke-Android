@@ -84,7 +84,7 @@ public class JokeUpdaterPlugin extends Plugin {
             connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
             connection.setReadTimeout(READ_TIMEOUT_MS);
             connection.setRequestProperty("Accept", "application/octet-stream");
-            connection.setRequestProperty("User-Agent", "Joke-Android-Updater");
+            connection.setRequestProperty("User-Agent", "Huanhu-Android-Updater");
             // 别让中间层压缩 APK：分段下载要按原始字节算长度。
             connection.setRequestProperty("Accept-Encoding", "identity");
             if (from >= 0) {

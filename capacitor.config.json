@@ -1,6 +1,6 @@
 {
   "appId": "io.github.jokehjh.joke",
-  "appName": "Joke",
+  "appName": "幻湖",
   "webDir": "dist",
   "loggingBehavior": "debug",
   "backgroundColor": "#09090b",
@@ -16,7 +16,7 @@
     "SplashScreen": {
       "launchAutoHide": true,
       "launchShowDuration": 0,
-      "backgroundColor": "#FAF8F3",
+      "backgroundColor": "#030B11",
       "showSpinner": false
     },
     "StatusBar": {

@@ -37,8 +37,8 @@ export type UpdateCheck =
 
 /** 按顺序试的清单地址：站点优先，仓库的 latest 发布兜底。 */
 const SOURCES = [
-    'https://jokehjh.github.io/joke-lyrics/update.json',
-    'https://github.com/Jokehjh/Joke-Android/releases/latest/download/update.json',
+    'https://jokehjh.github.io/huanhu-site/update.json',
+    'https://github.com/Jokehjh/Huanhu-Android/releases/latest/download/update.json',
 ];
 
 const FETCH_TIMEOUT_MS = 12000;
