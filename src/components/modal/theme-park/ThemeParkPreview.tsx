@@ -219,7 +219,7 @@ const ThemePreview: React.FC<{
 
                 <div aria-hidden className="pointer-events-none absolute inset-0 z-10">
                     <div className="absolute inset-x-5 bottom-[18px] flex items-center gap-4">
-                        <ThemeSampleCard />
+                        <ThemeSampleCard title={liveContent?.songTitle} artist={liveContent?.songArtist} coverUrl={liveContent?.coverUrl ?? undefined} />
                         <ThemeSampleProgress currentTime={progressTime} duration={liveContent ? liveContent.duration : VIS_PLAYGROUND_PREVIEW_LOOP_DURATION} />
                         <ThemeSampleButton />
                     </div>
