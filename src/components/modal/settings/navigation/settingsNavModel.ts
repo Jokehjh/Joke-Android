@@ -1,4 +1,4 @@
-import { Boxes, Cable, Contrast, Database, Gauge, Info, Keyboard, LayoutGrid, Link2, Monitor, MonitorPlay, PictureInPicture2, PlayCircle, SlidersHorizontal, Sparkles, Terminal, TextAlignStart, type LucideIcon, PanelBottom } from 'lucide-react';
+import { Boxes, Cable, Contrast, Gauge, Info, Keyboard, LayoutGrid, Link2, Monitor, MonitorPlay, PictureInPicture2, PlayCircle, SlidersHorizontal, Terminal, TextAlignStart, type LucideIcon, PanelBottom } from 'lucide-react';
 // src/components/modal/settings/navigation/settingsNavModel.ts
 // Single source of truth for the settings categories: their order in the side list, their grouping,
 // icons and names. A category is cut by what the listener is looking at or doing, so each page holds
@@ -15,8 +15,6 @@ export type SettingsSectionId =
     | 'general'
     | 'interaction'
     | 'integration'
-    | 'ai'
-    | 'storage'
     | 'desktop'
     | 'remote'
     | 'mods'
@@ -86,8 +84,6 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
             { id: 'integration', icon: Link2, labelKey: 'options.settingsPageIntegration' },
             // 所有 AI 功能共用的接口与密钥：主题生成以及之后用到 AI 的地方都读这一份。
             // 网页版没有用户侧的密钥（部署自己配），所以只在桌面端出现。
-            { id: 'ai', icon: Sparkles, labelKey: 'options.settingsPageAi', electronOnly: true },
-            { id: 'storage', icon: Database, labelKey: 'options.settingsPageStorage' },
             { id: 'desktop', icon: Monitor, labelKey: 'options.settingsPageDesktop', electronOnly: true },
             // The Remote Control window is a desktop-app window; its settings key opens this page.
             { id: 'remote', icon: PictureInPicture2, labelKey: 'options.settingsPageRemote', electronOnly: true },
@@ -115,11 +111,9 @@ export const buildSettingsNavGroups = (t: Translate, options: { isElectron: bool
             id: group.id,
             label: t(group.labelKey),
             items: group.sections
-                // mods 与 AI 服务在安卓壳里也有（同一个 bundle，能力探测决定）：安卓用直连密钥，桌面走主进程。
+                // mods 在安卓壳里也有（同一个 bundle，能力探测决定），所以只在网页版靠 electronOnly 藏起来。
                 .filter(section => (!section.androidHidden || !IS_ANDROID_WEBVIEW)
-                    && (!section.electronOnly
-                        || options.isElectron
-                        || ((section.id === 'mods' || section.id === 'ai') && IS_ANDROID_WEBVIEW)))
+                    && (!section.electronOnly || options.isElectron || (section.id === 'mods' && IS_ANDROID_WEBVIEW)))
                 .map(section => ({
                     id: section.id,
                     icon: section.icon,

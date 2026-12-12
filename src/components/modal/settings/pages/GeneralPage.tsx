@@ -8,12 +8,14 @@ import { useSettingsModalStore } from '../../../../stores/useSettingsModalStore'
 import { Button, Group, Reveal, Row, Select, Toggle, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
 import { FoundUpdateRow } from './FoundUpdateRow';
 import { ChinaDrivesRow } from './ChinaDrivesRow';
+import { FolderWatchGroup } from './storage/FolderWatchGroup';
+import { WATCH } from './storage/options';
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/GeneralPage.tsx
 // The 通用 page: the interface language, what the app does when it starts and how its window
 // buttons show, the desktop app's update check (with the new version, once one is found), and the
-// hints of the Ponder tutorials.
+// watch on the imported folders.
 
 const LANGUAGE: SettingsGroupDef = { id: 'languageSettings', titleKey: 'options.languageSettings' };
 const LAUNCH: SettingsGroupDef = { id: 'labWindowAndTools', titleKey: 'options.settingsHeadingLaunch' };
@@ -29,6 +31,7 @@ const O = {
     updateChannel: option(UPDATE, 'updateChannel', 'options.updateChannel', { electronOnly: true }),
     androidAdaptiveDisplay: option(ANDROID_SHELL, 'adaptiveDisplay', 'options.adaptiveDisplay'),
     androidKeepScreenOn: option(ANDROID_SHELL, 'keepScreenOn', 'options.keepScreenOn'),
+    autoScan: option(WATCH, 'localLibraryAutoScan', 'options.localLibraryAutoScan'),
 };
 
 export const OPTIONS: SettingsOptionDef[] = Object.values(O);
@@ -121,6 +124,9 @@ const GeneralPage: React.FC = () => {
                     </Row>
                 </Group>
             )}
+            {/* 本地文件夹监听（原「存储与备份」页唯一留下的一组，搬到通用页）：只在能监听文件夹的壳里出现。 */}
+            <FolderWatchGroup />
+
             {isElectron && (
                 <Group
                     def={UPDATE}

@@ -3,10 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { usePlayerChromeSettingsStore } from '../../../../stores/usePlayerChromeSettingsStore';
 import { useStageSettingsStore } from '../../../../stores/useStageSettingsStore';
 import { Button, CopyValue, Group, Reveal, Row, Status, Toggle, Value, type SettingsOptionDef } from '../kit';
-import NavidromeRows from './integration/NavidromeRows';
 import { O, SERVICES, STREAMING } from './integration/options';
 import { DesktopStageRows, WebStageRows } from './integration/StageModeRows';
-import SyncServerRows from './integration/SyncServerRows';
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/IntegrationPage.tsx
@@ -32,12 +30,9 @@ const IntegrationPage: React.FC = () => {
 
     return (
         <>
-            <Group def={SERVICES}>
-                <NavidromeRows />
-                <SyncServerRows />
-                {isElectron && (
-                    <>
-                        <Row option={O.discord} hint={t('options.discordRichPresenceDesc')}>
+            {isElectron && (
+                <Group def={SERVICES}>
+                    <Row option={O.discord} hint={t('options.discordRichPresenceDesc')}>
                             {discord.enabled && (
                                 <Status tone={!discord.status?.enabled ? undefined : discord.status.connected ? 'ok' : 'warn'}>
                                     {t(!discord.status?.enabled
@@ -46,13 +41,12 @@ const IntegrationPage: React.FC = () => {
                                 </Status>
                             )}
                             <Toggle checked={discord.enabled} onChange={enabled => void discord.onToggle(enabled)} />
-                        </Row>
-                        <Reveal when={Boolean(discord.status?.error)}>
-                            <Row sub label={<Status tone="error">{discord.status?.error}</Status>} />
-                        </Reveal>
-                    </>
-                )}
-            </Group>
+                    </Row>
+                    <Reveal when={Boolean(discord.status?.error)}>
+                        <Row sub label={<Status tone="error">{discord.status?.error}</Status>} />
+                    </Reveal>
+                </Group>
+            )}
 
             <Group def={STREAMING}>
                 <Row option={O.transparentBackground} hint={t('options.transparentPlayerBackgroundDesc')}>

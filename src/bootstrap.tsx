@@ -125,7 +125,7 @@ else if (!isModsBridgeAvailable()) registerWebSources();
 if (isMainApp) installProviderSearchCommands();
 // One command per state each source can be switched to (Settings → Sources), following the main process's states.
 if (isMainApp) installSourceSwitchCommands();
-// One #tag command per song-note tag (opens the scratchpad's Moments sheet at that tag), following the tags.
+// One #tag command per song-note tag, following the tags.
 if (isMainApp) installSongNoteTagCommands();
 
 // 界面缩放（#1264）在首屏渲染前套上，免得先按 100% 排一遍版再缩。只缩主窗口。

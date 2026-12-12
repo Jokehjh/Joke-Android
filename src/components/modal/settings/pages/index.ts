@@ -3,7 +3,6 @@ import type { SettingsOptionDef } from '../kit';
 import type { SettingsSectionId } from '../navigation/settingsNavModel';
 import * as about from './AboutPage';
 import * as jokeBar from './JokeBarPage';
-import * as ai from './AiServicePage';
 import * as appearance from './AppearancePage';
 import * as desktop from './DesktopPage';
 import * as developer from './DeveloperPage';
@@ -18,7 +17,6 @@ import * as playback from './PlaybackPage';
 import * as player from './PlayerPage';
 import * as remote from './RemotePage';
 import * as sources from './SourcesPage';
-import * as storage from './StoragePage';
 
 // src/components/modal/settings/pages/index.ts
 // The page of every settings category. A category in settingsNavModel without an entry here does
@@ -29,7 +27,6 @@ type PageModule = { default: React.FC; OPTIONS: readonly SettingsOptionDef[] };
 /** Each category's page file. Its component and its options are read from the one file, so the two cannot be paired wrongly. */
 const PAGE_MODULES: Record<SettingsSectionId, PageModule> = {
     appearance,
-    ai,
     player,
     home,
     playback,
@@ -38,7 +35,6 @@ const PAGE_MODULES: Record<SettingsSectionId, PageModule> = {
     general,
     interaction,
     integration,
-    storage,
     desktop,
     remote,
     graphics,

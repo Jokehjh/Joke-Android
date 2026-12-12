@@ -13,9 +13,6 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     lyricsRenderer: { section: 'appearance' },
     themePresets: { section: 'appearance' },
 
-    // pages/AiServicePage — the one AI connection every AI feature reads
-    electronSettings: { section: 'ai' },
-
     // pages/PlayerPage
     playbackEntryView: { section: 'player' },
     latticeSettings: { section: 'player' },
@@ -32,7 +29,6 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     grid3dCardStyle: { section: 'home' },
     rememberHomeCardPosition: { section: 'home' },
     gridViewCardSettings: { section: 'home' },
-    scratchpadSettings: { section: 'home' },
 
     // pages/LyricsPage
     localLyricFormatOrder: { section: 'lyrics' },
@@ -69,16 +65,10 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     obsBrowserSource: { section: 'integration' },
     lyricApi: { section: 'integration' },
     stageMode: { section: 'integration' },
-    navidrome: { section: 'integration' },
 
-    // pages/StoragePage, and the sync server on pages/IntegrationPage
-    cacheDetails: { section: 'storage' },
-    localLibraryWatch: { section: 'storage' },
-    mediaCache: { section: 'storage' },
+    // pages/GeneralPage (the watch on the imported folders), and the sync server on pages/IntegrationPage
+    localLibraryWatch: { section: 'general' },
     r2Sync: { section: 'integration' },
-
-    // pages/StoragePage (backup and import)
-    importExportTitle: { section: 'storage' },
 
     // pages/DesktopPage, and the update check on pages/GeneralPage
     desktopTrayBehavior: { section: 'desktop' },

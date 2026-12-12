@@ -16,7 +16,6 @@ import { gridViewCardsSurface } from '../surfaces/gridViewCardsSurface';
 import { reduceMotionSurface } from '../surfaces/reduceMotionSurface';
 import { librarySuitePickerSurface } from '../surfaces/librarySuitePickerSurface';
 import { libraryWallLookCommands } from './libraryWallLookCommands';
-import { openCurrentPagePonder } from '../../../services/ponder/pagePonderTarget';
 import { copyText } from '../../../utils/system/clipboard';
 
 // src/components/command-palette/commands/settingsCommands.ts
@@ -50,23 +49,11 @@ function gpuPreferenceCommand(preference: GpuPreference, title: string, descript
 }
 
 export const settingsCommands: CommandPaletteCommand[] = [
-    {
-        id: 'ponder-current-page',
-        group: 'settings',
-        title: 'Ponder this page',
-        description: 'Open the interactive guide for the current page',
-        keywords: ['ponder', 'guide', 'tutorial', '思索', '页面教程'],
-        execute: () => {
-            openCurrentPagePonder();
-            return true;
-        },
-    },
     sleepTimerCommand,
     nowPlayingCardPositionCommand,
     providerSetupCommand,
     createSettingsCommand('settings-options', 'Open Options', 'Open the options center', ['settings', 'options', '设置', '选项'], 'options', null, { executeShortcut: 'o' }),
     createSettingsCommand('settings-appearance', 'Appearance settings', 'Open visual and appearance settings', ['appearance', 'visual settings', '外观', '视觉'], 'options', 'appearance'),
-    createSettingsAnchorCommand('settings-ai-provider', 'AI provider settings', 'Choose an AI provider and model', ['model connection', 'api key', '模型设置', '供应商', '密钥', 'deepseek', 'kimi', 'glm', 'qwen', '通义', '智谱'], 'electronSettings', { platform: ['electron'] }),
     createSettingsAnchorCommand('settings-theme-presets', 'Theme presets', 'Jump to the built-in and saved theme presets', ['preset theme', 'color preset', '预设主题'], 'themePresets'),
     createSettingsAnchorCommand('settings-lyrics-renderer', 'Lyrics renderer', 'Jump to how lyrics are drawn on the player', ['lyric renderer', 'lyric engine', '歌词渲染'], 'lyricsRenderer'),
     createSettingsAnchorCommand('settings-grid-card-style', 'Grid card style', 'Jump to how the home grid draws its cards', ['card style', 'polaroid', 'grid style', '卡片样式'], 'grid3dCardStyle', GRID_ONLY),
@@ -354,7 +341,6 @@ export const settingsCommands: CommandPaletteCommand[] = [
             return true;
         },
     },
-    createSettingsCommand('settings-storage', 'Storage settings', 'Open cache and storage settings', ['storage', 'cache', '存储', '缓存'], 'options', 'storage'),
     createSettingsAnchorCommand('settings-r2-sync', 'Sync server settings', 'Open sync server settings', ['sync server', 'd1 sync', 'cloud sync', 'sync settings', '同步', '云同步', 'd1同步'], 'r2Sync'),
     {
         id: 'sync-now',
@@ -381,7 +367,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'Open the auto scan settings for imported local folders',
         ['local folder watch', 'auto scan', 'watch folder', '本地文件夹监视', '自动扫描'],
         'options',
-        'storage',
+        'general',
         { isAvailable: context => context?.settings.canAutoScanLocalLibrary() ?? true },
     ),
     createToggleCommand(
@@ -563,62 +549,6 @@ export const settingsCommands: CommandPaletteCommand[] = [
     createSettingsCommand('settings-mods', 'Mod settings', 'Open the mod system switch and the installed mods', ['mod manager', 'mod system', 'plugins', '模组设置', '模组系统', '插件'], 'options', 'mods', { platform: ['electron'] }),
     // The lab category is gone; its largest group, the player page switches, keeps the command.
     createSettingsAnchorCommand('settings-lab', 'Player page interface', 'Jump to the switches that hide or pin parts of the player page', ['player interface', 'hide player controls', 'lab', 'experimental', '播放页界面', '实验', '实验室'], 'labPlayerUi'),
-    createSettingsAnchorCommand(
-        'settings-ponder-hints',
-        'Ponder tutorial hints',
-        'Choose when the hold-G tutorial hint appears',
-        ['ponder', 'tutorial hint', '思索', '教程提示'],
-        'ponderHints',
-    ),
-    // 三档设置照 playback-entry-view-* 的先例：一值一条命令，isAvailable 把当前值那条藏掉。
-    // createToggleCommand 只能表达两态，套不上。
-    defineCommand({
-        id: 'ponder-hints-always',
-        group: 'settings',
-        title: 'Ponder hints: always show',
-        description: 'Show the hold-G hint on every teachable control',
-        keywords: ['ponder hints always', '思索提示 始终显示'],
-        isAvailable: context => (context ? context.settings.ponderHintVisibility !== 'always' : true),
-        execute: (_input, context) => {
-            if (context.settings.ponderHintVisibility === 'always') return false;
-            context.settings.setPonderHintVisibility('always');
-            return true;
-        },
-    }),
-    defineCommand({
-        id: 'ponder-hints-unseen',
-        group: 'settings',
-        title: 'Ponder hints: only where I have not looked',
-        description: 'Stop hinting a control once its tutorial has been watched',
-        keywords: ['ponder hints unseen', '思索提示 仅未看过'],
-        isAvailable: context => (context ? context.settings.ponderHintVisibility !== 'unseen' : true),
-        execute: (_input, context) => {
-            if (context.settings.ponderHintVisibility === 'unseen') return false;
-            context.settings.setPonderHintVisibility('unseen');
-            return true;
-        },
-    }),
-    createToggleCommand(
-        'ponder-touch-button-toggle',
-        'settings',
-        'Ponder button on touch',
-        'Show or hide the lightbulb in the top-right corner on touch devices',
-        ['ponder touch button', 'lightbulb', '触屏思索按钮', '灯泡按钮'],
-        context => context.settings.togglePonderTouchButton(),
-    ),
-    defineCommand({
-        id: 'ponder-hints-off',
-        group: 'settings',
-        title: 'Ponder hints: off',
-        description: 'Never show the hold-G hint',
-        keywords: ['ponder hints off', '思索提示 关闭'],
-        isAvailable: context => (context ? context.settings.ponderHintVisibility !== 'off' : true),
-        execute: (_input, context) => {
-            if (context.settings.ponderHintVisibility === 'off') return false;
-            context.settings.setPonderHintVisibility('off');
-            return true;
-        },
-    }),
     {
         id: 'settings-player-bottom-bar-position',
         group: 'settings',
